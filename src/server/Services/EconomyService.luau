@@ -31,7 +31,7 @@ local function buildSnapshot(player: Player, data)
 		income = Economy.totalIncome(data),
 		incomeMultiplier = Economy.globalIncomeMultiplier(data),
 		rebirths = data.rebirths,
-		rebirthCost = Economy.rebirthCost(data.rebirths),
+		rebirthCost = Economy.rebirthCost(data),
 		upgrades = data.upgrades,
 		biomes = data.biomes,
 		slots = data.slots,
@@ -44,6 +44,8 @@ local function buildSnapshot(player: Player, data)
 		mutationLuck = Economy.mutationLuck(data, event),
 		biteTime = Economy.biteTime(data, event),
 		stats = data.stats,
+		tutorialDone = data.tutorialDone,
+		starterCatches = data.starterCatches,
 		userId = player.UserId,
 	}
 end
@@ -110,6 +112,8 @@ function EconomyService.start()
 		EconomyService.sync(player)
 	end)
 	services.DataService.onChanged(EconomyService.sync)
+	-- A snapshot sent before the client connected is lost, so clients ask once they are listening.
+	Remotes.get("ClientReady").OnServerEvent:Connect(EconomyService.sync)
 
 	Players.PlayerRemoving:Connect(function(player)
 		leaderstats[player] = nil

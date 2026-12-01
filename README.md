@@ -26,7 +26,23 @@ Or build a place file: `rojo build -o CastACritter.rbxl`.
 3. **Keep** it in a tank (earns $/s) or **Sell** it (60s of its income).
 4. Spend cash on **upgrades** (Rod Power, Reel Speed, Lucky Bait), **tank slots**, and **biome gates**
    (Frozen Lake → Jungle River → Desert Oasis → Lava Lake → Nebula Pond, each 1000× the income of the last).
-5. **Rebirth** for a permanent 2× income (stacking) and +luck. Fill **Index** pages for permanent bonuses.
-   Watch for server-wide **luck events**.
+   Biome unlocks are permanent.
+5. **Rebirth** (first one takes ~6 minutes) for a permanent 2× income (stacking) and +0.5 luck. It resets cash,
+   upgrades and critters, and keeps tanks, the Index and unlocked biomes. Fill **Index** pages for permanent
+   bonuses. Watch for server-wide **luck events**.
+
+New players get a ~45 second skippable **tutorial** and three scripted **Starter Gift** catches (Rare, Epic,
+Legendary), labelled as such in the UI.
+
+## Balance
+
+All pacing numbers live in `src/shared/Config/`. `tools/balance_sim.py` simulates a bot player against a copy of
+those numbers (it does **not** read the Luau files, so update its `CONFIG` when you change a config value):
+
+    python3 tools/balance_sim.py
+
+Typical player (median): rebirths at 6 min, 17 min, 28 min, 51 min (5th), 1h45 (10th), 4h (20th), 13h (40th),
+easing to roughly one an hour; biome gates at ~35 min, 1h15, 3h, 6h; first Mythic ~1h, Divine ~3h,
+Celestial ~6h, Cosmic ~11h, Eternal ~24h, Secret ~45h. Luck events are not simulated (they only speed things up).
 
 All balance numbers live in `src/shared/Config/`.

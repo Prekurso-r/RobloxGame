@@ -33,6 +33,9 @@ local State = require(script.Parent.Parent.Controllers.State)
 
 local UI = {}
 
+-- Optional callbacks the tutorial sets: UI.hooks.resultShown(result)
+UI.hooks = {} :: { resultShown: ((any) -> ())? }
+
 local player = Players.LocalPlayer
 
 local FONT = Enum.Font.FredokaOne
@@ -340,8 +343,10 @@ local function refreshRebirth(data)
 		"",
 		("Next rebirth: %s income, +%s luck"):format(BigNum.formatMultiplier(nextMult), tostring(cfg.luckPerRebirth)),
 		"",
-		"Resets: cash, upgrades, biomes, critters",
-		"Keeps: tanks, Index",
+		"Resets: cash, upgrades, critters",
+		"Keeps: tanks, Index, unlocked biomes",
+		"",
+		"Rebirth cost grows with every rebirth and with your deepest biome.",
 	}, "\n")
 	refs.rebirthButton.Text = "Rebirth for " .. BigNum.formatMoney(data.rebirthCost)
 end
@@ -506,7 +511,7 @@ function UI.playRoulette(result, onFinished: () -> ())
 	local strip = refs.rouletteStrip
 	strip:ClearAllChildren()
 	refs.roulette.Visible = true
-	refs.rouletteLuck.Text = "Luck " .. BigNum.formatMultiplier(result.luck)
+	refs.rouletteLuck.Text = if result.scripted then "Starter Gift!" else "Luck " .. BigNum.formatMultiplier(result.luck)
 
 	-- Filler cards rolled with the same luck formula, so the strip "feels" like the real odds.
 	local winnerRarity = Rarities.byId[result.rarity]
@@ -533,7 +538,8 @@ function UI.playRoulette(result, onFinished: () -> ())
 	local finalX = -((WINNER_INDEX - 1) * (CARD_W + CARD_GAP) + CARD_W / 2 - viewW / 2 + jitter)
 	strip.Position = UDim2.fromOffset(0, 10)
 
-	local duration = 4 + winnerRarity.rollTime
+	local duration = if result.scripted then Progression.Tutorial.rouletteTime else 4 + winnerRarity.rollTime
+	refs.spinDuration = duration
 	local spin = TweenService:Create(strip, TweenInfo.new(duration, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Position = UDim2.fromOffset(finalX, 10) })
 
 	-- Pulse the pointer each time a card passes it.
@@ -599,7 +605,7 @@ function UI.showResult(result, onDecision: (string) -> ())
 	local mutation = Mutations.byId[result.mutation]
 
 	refs.resultStroke.Color = rarityColor(rarity.id)
-	refs.resultNew.Text = if result.isNewCritter then "NEW CRITTER!" elseif result.isNewMutation then "NEW MUTATION!" else ""
+	refs.resultNew.Text = if result.scripted then "STARTER GIFT!" elseif result.isNewCritter then "NEW CRITTER!" elseif result.isNewMutation then "NEW MUTATION!" else ""
 	refs.resultName.Text = critterTitle(result.critterId, result.mutation)
 	refs.resultRarity.Text = rarity.name .. "  (" .. BigNum.formatOdds(rarity.oneIn) .. ")"
 	refs.resultRarity.TextColor3 = rarityColor(rarity.id)
@@ -614,11 +620,40 @@ function UI.showResult(result, onDecision: (string) -> ())
 
 	refs.onDecision = onDecision
 	-- The server auto-keeps after its timeout; the roulette already used part of it.
-	resultDeadline = os.clock() + math.max(1, result.timeout - (4 + rarity.rollTime + 1))
+	resultDeadline = os.clock() + math.max(1, result.timeout - ((refs.spinDuration or 4) + 1))
 	refs.result.Visible = true
+	if UI.hooks.resultShown then
+		UI.hooks.resultShown(result)
+	end
+end
+
+-- Pulses a bright outline on the Keep button (used by the tutorial).
+local keepPulse: Tween?
+function UI.setKeepHighlight(on: boolean)
+	local keep = refs.resultKeep
+	if not keep then
+		return
+	end
+	local stroke = keep:FindFirstChild("TutorialStroke")
+	if keepPulse then
+		keepPulse:Cancel()
+		keepPulse = nil
+	end
+	if not on then
+		if stroke then
+			stroke:Destroy()
+		end
+		return
+	end
+	if not stroke then
+		stroke = make("UIStroke", { Name = "TutorialStroke", Color = Color3.fromRGB(255, 240, 120), Thickness = 3, Parent = keep })
+	end
+	keepPulse = TweenService:Create(stroke, TweenInfo.new(0.45, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Thickness = 7 })
+	keepPulse:Play()
 end
 
 function UI.hideResult()
+	UI.setKeepHighlight(false)
 	refs.result.Visible = false
 	refs.onDecision = nil
 	fishingActive = false

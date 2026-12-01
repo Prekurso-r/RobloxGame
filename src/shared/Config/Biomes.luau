@@ -1,7 +1,8 @@
 --[[
 	Biomes, in progression order. Each biome is a fishing area with its own pond and catch table.
 
-	unlockCost  Cash price to open the biome gate (resets on rebirth).
+	unlockCost  Cash price to open the biome gate. Permanent: rebirth does NOT re-lock biomes.
+	            Rebirth cost also scales with your deepest biome (see Progression.Rebirth).
 	incomeMult  Multiplier on the base $/s of every critter caught here.
 	theme       Colors/materials used by WorldService to build the area.
 	indexReward Permanent bonus for discovering every critter in this biome (Index).
@@ -43,7 +44,7 @@ local list: { Biome } = {
 	{
 		id = "JungleRiver",
 		name = "Jungle River",
-		unlockCost = 25e3,
+		unlockCost = 1.5e6,
 		incomeMult = 1e3,
 		theme = {
 			ground = Color3.fromRGB(75, 150, 60),
@@ -58,7 +59,7 @@ local list: { Biome } = {
 	{
 		id = "DesertOasis",
 		name = "Desert Oasis",
-		unlockCost = 50e6,
+		unlockCost = 120e9,
 		incomeMult = 1e6,
 		theme = {
 			ground = Color3.fromRGB(235, 200, 130),
@@ -73,7 +74,7 @@ local list: { Biome } = {
 	{
 		id = "LavaLake",
 		name = "Lava Lake",
-		unlockCost = 100e9,
+		unlockCost = 400e15,
 		incomeMult = 1e9,
 		theme = {
 			ground = Color3.fromRGB(55, 45, 45),
@@ -88,7 +89,7 @@ local list: { Biome } = {
 	{
 		id = "NebulaPond",
 		name = "Nebula Pond",
-		unlockCost = 250e12,
+		unlockCost = 6e24,
 		incomeMult = 1e12,
 		theme = {
 			ground = Color3.fromRGB(45, 35, 80),

@@ -21,7 +21,7 @@ local Progression = require(Shared.Config.Progression)
 
 local STORE_NAME = "CastACritter_PlayerData_v1"
 local AUTOSAVE_INTERVAL = 120
-local DATA_VERSION = 1
+local DATA_VERSION = 2
 
 local DataService = {}
 
@@ -44,6 +44,8 @@ local function defaultData()
 		critters = {}, -- [tostring(slot)] = { id, mutation, size }
 		index = {}, -- [critterId] = { [mutationId] = true }
 		stats = { casts = 0, catches = 0 },
+		starterCatches = 0, -- scripted "Starter Gift" catches used so far (Progression.Tutorial)
+		tutorialDone = false,
 	}
 end
 
@@ -115,6 +117,14 @@ local function load(player: Player)
 		return -- left while loading
 	end
 
+	if data and (data.version or 1) < 2 then
+		-- Saves from before the tutorial existed: nothing to teach, no gifts owed.
+		if (data.stats and data.stats.catches or 0) > 0 then
+			data.tutorialDone = true
+			data.starterCatches = #Progression.Tutorial.starterRarities
+		end
+		data.version = 2
+	end
 	profiles[player] = reconcile(data or defaultData(), defaultData())
 	saveEnabled[player] = loadOk
 

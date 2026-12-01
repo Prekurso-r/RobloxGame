@@ -1,12 +1,14 @@
 --[[
 	Rebirth: pay the rebirth cost to reset progress for a permanent income multiplier and luck.
 
-	Reset: cash, upgrades, unlocked biomes, critters on the plot.
-	Kept:  rebirth count, tank slots, Index.
+	Reset: cash, upgrades, critters on the plot.
+	Kept:  rebirth count, tank slots, Index, unlocked biomes.
+
+	Cost: see Economy.rebirthCost - cheap and quick at first, easing to a plateau, scaled by your
+	deepest unlocked biome.
 ]]
 
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
-local Biomes = require(Shared.Config.Biomes)
 local Progression = require(Shared.Config.Progression)
 local Economy = require(Shared.Economy)
 local BigNum = require(Shared.BigNum)
@@ -25,7 +27,7 @@ function RebirthService.rebirth(player: Player)
 		services.NotifyService.send(player, "Finish your current catch first!")
 		return
 	end
-	local cost = Economy.rebirthCost(data.rebirths)
+	local cost = Economy.rebirthCost(data)
 	if data.cash < cost then
 		services.NotifyService.send(player, "Rebirth costs " .. BigNum.formatMoney(cost), Color3.fromRGB(255, 120, 120))
 		return
@@ -34,7 +36,6 @@ function RebirthService.rebirth(player: Player)
 	data.rebirths += 1
 	data.cash = 0
 	data.upgrades = {}
-	data.biomes = { [Biomes.starter] = true }
 	services.PlotService.clearCritters(player)
 
 	services.NotifyService.broadcast(

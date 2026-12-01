@@ -145,9 +145,24 @@ end
 
 -- Rebirth ---------------------------------------------------------------------------------------
 
-function Economy.rebirthCost(rebirths: number): number
+-- The deepest unlocked biome (rebirth cost scales with it).
+function Economy.deepestBiome(data)
+	local deepest = Biomes.list[1]
+	for _, biome in Biomes.list do
+		if data.biomes[biome.id] then
+			deepest = biome
+		end
+	end
+	return deepest
+end
+
+function Economy.rebirthCost(data): number
 	local cfg = Progression.Rebirth
-	return cfg.baseCost * cfg.costGrowth ^ rebirths
+	local multiplier = 1
+	for i = 0, data.rebirths - 1 do
+		multiplier *= cfg.growthEnd + (cfg.growthStart - cfg.growthEnd) * cfg.growthDecay ^ i
+	end
+	return cfg.baseCost * Economy.deepestBiome(data).incomeMult ^ cfg.depthExponent * multiplier
 end
 
 return Economy

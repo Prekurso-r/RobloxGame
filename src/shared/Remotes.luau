@@ -7,6 +7,8 @@
 		PurchaseRequest(kind, id?)         "upgrade" <upgradeId> | "slot" | "biome" <biomeId>
 		RebirthRequest()
 		SellSlot(slot)                     sell a critter from your plot
+		TutorialAction(action)             "start" | "skip" | "finish"
+		ClientReady()                      client scripts are listening: send me the current state
 
 	Server -> Client
 		StateUpdated(snapshot)             full player state (on change)
@@ -27,6 +29,8 @@ local EVENTS = {
 	"PurchaseRequest",
 	"RebirthRequest",
 	"SellSlot",
+	"TutorialAction",
+	"ClientReady",
 	"StateUpdated",
 	"CashTick",
 	"CastStarted",

@@ -343,6 +343,15 @@ function WorldService.getPond(biomeId: string): BasePart?
 	return folder and folder:FindFirstChild("Water") :: BasePart?
 end
 
+-- Moves a player to the shore of a biome's pond.
+function WorldService.teleportToBiome(player: Player, biomeId: string)
+	local character = player.Character
+	local arrival = arrivals[biomeId]
+	if character and arrival then
+		character:PivotTo(arrival)
+	end
+end
+
 function WorldService.init(allServices)
 	services = allServices
 end

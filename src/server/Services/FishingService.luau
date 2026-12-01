@@ -55,17 +55,26 @@ local function hasRodEquipped(player: Player): boolean
 	return character ~= nil and character:FindFirstChild(ROD_NAME) ~= nil
 end
 
+-- Returns the entry, the luck used, and whether it was a scripted Starter Gift.
 local function roll(data, biomeId: string)
 	local event = services.LuckEventService.getMultipliers()
 	local luck = Economy.luck(data, event)
-	local rarity = Roller.pick(Rarities.rarestFirst, luck, rng)
+
+	local rarity
+	local scriptedId = Progression.Tutorial.starterRarities[data.starterCatches + 1]
+	if scriptedId then
+		rarity = Rarities.byId[scriptedId]
+		data.starterCatches += 1
+	else
+		rarity = Roller.pick(Rarities.rarestFirst, luck, rng)
+	end
 	local mutation = Roller.pick(Mutations.list, Economy.mutationLuck(data, event), rng)
 	local critter = Critters.pick(biomeId, rarity.id, rng)
 	return {
 		id = critter.id,
 		mutation = mutation.id,
 		size = Economy.rollSize(data, rng),
-	}, luck
+	}, luck, scriptedId ~= nil
 end
 
 -- Keep the pending catch: into a free tank, otherwise replace the weakest critter if the new one
@@ -149,6 +158,9 @@ local function onCastRequest(player: Player)
 	tokens += 1
 	local token = tokens
 	local biteTime = Economy.biteTime(data, services.LuckEventService.getMultipliers())
+	if data.starterCatches < #Progression.Tutorial.starterRarities then
+		biteTime = math.min(biteTime, Progression.Tutorial.biteTime)
+	end
 	states[player] = { phase = "waiting", token = token, biome = biomeId }
 	remotes.CastStarted:FireClient(player, { biome = biomeId, biteTime = biteTime })
 
@@ -165,7 +177,7 @@ local function onCastRequest(player: Player)
 			return
 		end
 
-		local entry, luck = roll(data, biomeId)
+		local entry, luck, scripted = roll(data, biomeId)
 		state.phase = "pending"
 		state.entry = entry
 		data.stats.casts += 1
@@ -187,6 +199,7 @@ local function onCastRequest(player: Player)
 			size = entry.size,
 			rarity = rarity.id,
 			luck = luck,
+			scripted = scripted, -- Starter Gift: the UI labels it instead of showing luck
 			income = Economy.critterIncome(data, entry),
 			sellValue = Economy.sellValue(data, entry),
 			isNewCritter = isNewCritter,

@@ -9,8 +9,13 @@ local State = require(Controllers:WaitForChild("State"))
 local UI = require(UIFolder:WaitForChild("PlaceholderUI"))
 local FishingController = require(Controllers:WaitForChild("FishingController"))
 local WorldEffects = require(Controllers:WaitForChild("WorldEffects"))
+local TutorialController = require(Controllers:WaitForChild("TutorialController"))
 
 State.start()
 UI.start()
 FishingController.start()
 WorldEffects.start()
+TutorialController.start()
+
+-- Everything is listening: ask the server for the current state (it may have been sent earlier).
+require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Remotes")).get("ClientReady"):FireServer()

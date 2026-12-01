@@ -43,3 +43,13 @@ They are **not ordered by priority** — treat every point as mandatory.
 - Numbers are plain doubles (good to ~1e308); all display goes through `BigNum`.
 - Content: 11 rarities (Common → Secret) and 65 critters (13 per biome). A rarity can have several critters in a
   biome; `Critters.pick(biome, rarity, rng)` chooses one. Every biome must cover every rarity (asserted at load).
+- **Rebirth keeps unlocked biomes** (decided when making early rebirths quick: resetting biomes would trap players
+  in the first zones). Rebirth cost scales with the deepest unlocked biome and with rebirth count
+  (`Economy.rebirthCost`): quick at first, easing to a plateau.
+- **Starter Gifts:** the first 3 catches of every new account are scripted Rare/Epic/Legendary on purpose, for
+  retention. Always label them as gifts in the UI; never present them as luck. The user asked whether this breaks
+  Roblox rules: it shouldn't (no paid rolls), but re-check Roblox's Paid Random Items policy (odds disclosure)
+  before adding anything bought with Robux that affects rolls.
+- **Tutorial:** ~45s, skippable, `TutorialService` (server) + `TutorialController` / `UI/PlaceholderTutorial` (client).
+- **Balancing:** pacing targets are in README ("Balance"). After changing any number in `src/shared/Config/`,
+  mirror it in `tools/balance_sim.py` and re-run it.
