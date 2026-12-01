@@ -21,3 +21,23 @@ They are **not ordered by priority** — treat every point as mandatory.
   gameplay until the user provides those preferences.
 - Ideas borrowed from other Roblox games (beyond the list above) must be **proposed to the user first** before
   being added to the design or code.
+
+## Decisions so far
+
+- **Concept: Cast a Critter** — cast at a pond, roulette decides the critter, critters live in tanks on your
+  aquarium plot and earn $/s. The user is aware of the overlap with "Fisch" and chose it anyway; we stay distinct
+  by having no reeling minigame and making the plot/income loop the core (Fisch has neither).
+- **Approved additions:** (1) Rebirth/prestige, (2) Mutations, (4) Index/collection book, (5) Server-wide luck
+  events, (9) Plot expansion (buyable tank slots).
+- **Not approved yet** (don't add without asking): stealing/raiding, luck potions/gamepasses, offline earnings,
+  trading, leaderboards/codes/group rewards.
+
+## Project layout (Rojo)
+
+- `src/shared` → `ReplicatedStorage.Shared`: `Config/*` (all tunables), `Economy` (pure math), `Roller` (luck
+  roll), `BigNum` (formatting), `CritterModel`, `StudStyle`, `Remotes`.
+- `src/server` → `ServerScriptService.Server`: `init.server.luau` boots `Services/*` (init all, then start all).
+  Server is authoritative for every roll, purchase and payout.
+- `src/client` → `StarterPlayerScripts.Client`: `Controllers/*` + `UI/PlaceholderUI.luau`. The UI is a
+  deliberate placeholder until the Obsidian-vault UI preferences are available; keep its public API when restyling.
+- Numbers are plain doubles (good to ~1e308); all display goes through `BigNum`.
