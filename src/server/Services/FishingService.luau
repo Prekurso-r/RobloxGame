@@ -60,7 +60,7 @@ local function roll(data, biomeId: string)
 	local luck = Economy.luck(data, event)
 	local rarity = Roller.pick(Rarities.rarestFirst, luck, rng)
 	local mutation = Roller.pick(Mutations.list, Economy.mutationLuck(data, event), rng)
-	local critter = Critters.byBiome[biomeId][rarity.id]
+	local critter = Critters.pick(biomeId, rarity.id, rng)
 	return {
 		id = critter.id,
 		mutation = mutation.id,

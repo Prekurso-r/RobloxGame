@@ -41,3 +41,5 @@ They are **not ordered by priority** — treat every point as mandatory.
 - `src/client` → `StarterPlayerScripts.Client`: `Controllers/*` + `UI/PlaceholderUI.luau`. The UI is a
   deliberate placeholder until the Obsidian-vault UI preferences are available; keep its public API when restyling.
 - Numbers are plain doubles (good to ~1e308); all display goes through `BigNum`.
+- Content: 11 rarities (Common → Secret) and 65 critters (13 per biome). A rarity can have several critters in a
+  biome; `Critters.pick(biome, rarity, rng)` chooses one. Every biome must cover every rarity (asserted at load).

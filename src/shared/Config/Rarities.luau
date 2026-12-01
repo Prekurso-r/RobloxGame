@@ -24,7 +24,11 @@ local list: { Rarity } = {
 	{ id = "Epic", name = "Epic", oneIn = 60, incomeMult = 40, color = Color3.fromRGB(175, 85, 255), rollTime = 0.5, announce = false },
 	{ id = "Legendary", name = "Legendary", oneIn = 300, incomeMult = 200, color = Color3.fromRGB(255, 185, 40), rollTime = 1, announce = false },
 	{ id = "Mythic", name = "Mythic", oneIn = 2000, incomeMult = 1500, color = Color3.fromRGB(255, 60, 90), rollTime = 1.5, announce = true },
-	{ id = "Secret", name = "SECRET", oneIn = 25000, incomeMult = 20000, color = Color3.fromRGB(20, 20, 20), rollTime = 2.5, announce = true },
+	{ id = "Divine", name = "Divine", oneIn = 6000, incomeMult = 6000, color = Color3.fromRGB(255, 240, 170), rollTime = 2, announce = true },
+	{ id = "Celestial", name = "Celestial", oneIn = 15000, incomeMult = 20000, color = Color3.fromRGB(90, 235, 255), rollTime = 2.5, announce = true },
+	{ id = "Cosmic", name = "Cosmic", oneIn = 40000, incomeMult = 70000, color = Color3.fromRGB(255, 80, 220), rollTime = 3, announce = true },
+	{ id = "Eternal", name = "Eternal", oneIn = 100000, incomeMult = 250000, color = Color3.fromRGB(110, 255, 190), rollTime = 3.5, announce = true },
+	{ id = "Secret", name = "SECRET", oneIn = 250000, incomeMult = 1000000, color = Color3.fromRGB(20, 20, 20), rollTime = 4, announce = true },
 } :: any
 
 local byId: { [string]: Rarity } = {}

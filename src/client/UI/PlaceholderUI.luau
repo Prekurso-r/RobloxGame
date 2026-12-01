@@ -520,7 +520,7 @@ function UI.playRoulette(result, onFinished: () -> ())
 				local better = Rarities.list[math.min(#Rarities.list, winnerRarity.order + rng:NextInteger(1, 2))]
 				rarity = better
 			end
-			local critter = Critters.byBiome[result.biome][rarity.id]
+			local critter = Critters.pick(result.biome, rarity.id, rng)
 			card(strip, i, critter.id, "Normal")
 		end
 	end
