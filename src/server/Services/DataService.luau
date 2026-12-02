@@ -21,7 +21,7 @@ local Progression = require(Shared.Config.Progression)
 
 local STORE_NAME = "CastACritter_PlayerData_v1"
 local AUTOSAVE_INTERVAL = 120
-local DATA_VERSION = 2
+local DATA_VERSION = 4
 
 local DataService = {}
 
@@ -42,6 +42,8 @@ local function defaultData()
 		biomes = { [Biomes.starter] = true },
 		slots = Progression.Plot.startSlots,
 		critters = {}, -- [tostring(slot)] = { id, mutation, size }
+		inventory = {}, -- kept but not placed yet: { { uid, id, mutation, size } } (InventoryService)
+		nextUid = 0,
 		index = {}, -- [critterId] = { [mutationId] = true }
 		stats = { casts = 0, catches = 0 },
 		starterCatches = 0, -- scripted "Starter Gift" catches used so far (Progression.Tutorial)
@@ -124,6 +126,32 @@ local function load(player: Player)
 			data.starterCatches = #Progression.Tutorial.starterRarities
 		end
 		data.version = 2
+	end
+	if data and (data.version or 1) < 3 then
+		-- Saves from before Strength: biomes used to be cash gates. Give the Strength level that reaches
+		-- the deepest biome they had unlocked, so nobody loses ground.
+		local deepest = 1
+		for _, biome in Biomes.list do
+			if data.biomes and data.biomes[biome.id] then
+				deepest = biome.order
+			end
+		end
+		data.upgrades = data.upgrades or {}
+		data.upgrades.Strength = 0 -- (version 4 below turns this into points)
+		data.version = 3
+	end
+	if data and (data.version or 1) < 4 then
+		-- Strength used to be a purchased level; it is Strength points earned by punching now. Keep every
+		-- biome the player had by giving the points that reach the deepest one.
+		local deepest = 1
+		for _, biome in Biomes.list do
+			if data.biomes and data.biomes[biome.id] then
+				deepest = biome.order
+			end
+		end
+		data.upgrades = data.upgrades or {}
+		data.upgrades.Strength = Biomes.list[deepest].reachLevel
+		data.version = 4
 	end
 	profiles[player] = reconcile(data or defaultData(), defaultData())
 	saveEnabled[player] = loadOk

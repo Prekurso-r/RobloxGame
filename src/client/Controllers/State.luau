@@ -24,6 +24,13 @@ function State.displayCash(): number
 	return cashAt + incomeAt * dt
 end
 
+-- Something in State.data changed locally (a punch added Strength): tell the listeners.
+function State.touch()
+	if State.data then
+		changedEvent:Fire(State.data)
+	end
+end
+
 function State.income(): number
 	return incomeAt
 end

@@ -1,5 +1,5 @@
 --[[
-	Builds blocky, studded critter models out of parts. No external assets needed.
+	Builds blocky, studded critter models. Fish rigs use geometry and movement authored in Blender.
 
 	build(critter, mutationId, visualScale) -> Model (anchored, non-collidable, PrimaryPart = Body)
 	The model faces +X at its pivot. Mutation colors/materials override the critter's palette.
@@ -11,6 +11,7 @@ local CollectionService = game:GetService("CollectionService")
 local Config = script.Parent.Config
 local Mutations = require(Config.Mutations)
 local StudStyle = require(script.Parent.StudStyle)
+local FishRig = require(script.Parent.FishRig)
 
 local CritterModel = {}
 
@@ -121,7 +122,7 @@ local function darken(color: Color3, amount: number): Color3
 	return Color3.fromHSV(h, s, math.clamp(v * (1 - amount), 0, 1))
 end
 
-function CritterModel.build(critter, mutationId: string?, visualScale: number?): Model
+local function appearance(critter, mutationId: string?)
 	local mutation = Mutations.byId[mutationId or "Normal"] or Mutations.byId.Normal
 
 	local primary, secondary = critter.primary, critter.secondary
@@ -129,7 +130,25 @@ function CritterModel.build(critter, mutationId: string?, visualScale: number?):
 		primary = mutation.color
 		secondary = darken(mutation.color, 0.35)
 	end
+	return mutation, primary, secondary
+end
 
+function CritterModel.measure(critter, mutationId: string?): Vector3
+	local size = FishRig.measure(critter)
+	if size then return size end
+	local model = CritterModel.build(critter, mutationId, 1)
+	size = model:GetExtentsSize()
+	model:Destroy()
+	return size
+end
+
+function CritterModel.projection(critter, mutationId: string?)
+	local _, primary, secondary = appearance(critter, mutationId)
+	return FishRig.projection(critter, primary, secondary)
+end
+
+function CritterModel.build(critter, mutationId: string?, visualScale: number?): Model
+	local mutation, primary, secondary = appearance(critter, mutationId)
 	local model = Instance.new("Model")
 	model.Name = critter.name
 
@@ -141,8 +160,11 @@ function CritterModel.build(critter, mutationId: string?, visualScale: number?):
 		material = mutation.material or Enum.Material.Plastic,
 	}
 
-	local shape = SHAPES[critter.shape] or SHAPES.fish
-	local body = shape(builder)
+	local body = FishRig.build(model, critter, builder.scale, primary, secondary, mutation.material)
+	if not body then
+		local shape = SHAPES[critter.shape] or SHAPES.fish
+		body = shape(builder)
+	end
 	model.PrimaryPart = body
 
 	if mutation.effect == "Rainbow" then

@@ -1,0 +1,135 @@
+# Critter | body plan | ornament | idle phrasing | frames at 30 fps | motion amount | action title
+Brr-Minnow|minnow|frost|double|81|0.85|Cold-water two-step
+Snowball Puffer|puffer|snow|paddle|131|0.86|Snowball hover
+Icicle Eel|ribbon|icicle|ripple|135|0.85|Icicle ripple
+Penguin Shark|shark|penguin|cruise|146|0.90|Penguin patrol
+Frostbite Narwhal|narwhal|icehorn|fluke|171|1.03|Glacier bow
+Yeti Whale|whale|frost|breathe|190|1.03|Yeti deep breath
+Frosty Fry|guppy|frost|shiver|71|1.08|Frost shiver
+Aurora Angelfish|angel|aurora|scull|146|0.98|Aurora ribbon waltz
+Polar Star Orca|orca|polar|sweep|164|1.14|Polar fluke sweep
+Blizzard Basilisk|leviathan|icecrown|coil|158|0.98|Blizzard corkscrew
+Leafy Guppy|guppy|leaf|flutter|98|0.90|Leaf flutter
+Vine Viper Eel|viper|vine|coil|127|1.10|Vine sidewind
+Toucan Tuna|tuna|beak|peek|123|1.00|Toucan lookaround
+Jaguar Ray|skate|spots|bank|163|1.13|Jaguar bank
+Temple Golem Koi|koi|temple|pendulum|175|0.87|Stone pendulum
+Mossy Minnow|minnow|moss|hover|111|0.85|Moss-bed hover
+Golden Idol Arowana|arowana|idol|glide|158|1.03|Idol procession
+Sun Serpent|leviathan|solar|climb|164|1.03|Sunward coil
+Sandy Sardine|minnow|sand|dart|77|0.76|Sandbar flick
+Cactus Catfish|catfish|cactus|nibble|141|1.00|Whisker tasting
+Pharaoh Piranha|piranha|pharaoh|snap|118|1.05|Pharaoh jaw snap
+Sphinx Stingray|skate|pharaoh|glide|162|0.98|Sphinx glide
+Mirage Leviathan|leviathan|mirage|sway|183|1.02|Mirage drift
+The Dune Dragon|dragon_eel|dune|spiral|172|1.05|Dune roll
+Dusty Darter|darter|sand|dart|72|1.14|Dust-kick dart
+Camel Cod|cod|camel|wobble|141|0.87|Oasis lumber
+Anubis Eel|viper|anubis|pendulum|146|0.91|Anubis procession
+Oasis Genie Fish|angel|mirage|spiral|164|1.13|Genie spiral
+Ember Tetra|tetra|ember|pulse|92|0.87|Ember pulse
+Flamingo Flounder|flounder|flamingo|flutter|120|0.97|Flamingo skirt flutter
+Phoenix Salmon|salmon|phoenix|climb|138|1.07|Phoenix rise
+Inferno Megalodon|megalodon|magma|snap|175|1.06|Megalodon warning
+Cinder Guppy|guppy|cinder|twitch|88|0.92|Cinder crackle
+Dragon Koi|koi|blaze|sweep|157|1.04|Dragon koi fan sweep
+Solar Flare Ray|manta|solar|pulse|152|1.15|Solar wing pulse
+Eruption Eel|dragon_eel|magma|pulse|128|1.13|Lava surge
+Star Krill|krill|star|twitch|88|0.88|Starlight antenna twitch
+Alien Angler|angler|alien|peek|142|1.18|Angler lure tease
+Galaxy Manta|manta|galaxy|glide|191|0.94|Galaxy wing drift
+Black Hole Blobfish|blob|blackhole|breathe|183|0.87|Black hole draw
+The Cosmic Leviathan|leviathan|cosmic|spiral|195|1.12|Cosmic corkscrew
+Stardust Sprat|minnow|star|flutter|107|0.83|Stardust flicker
+Aurora Eel|ribbon|aurora|sway|155|1.02|Aurora S-wave
+Nova Narwhal|narwhal|novahorn|climb|161|1.08|Nova horn lift
+Pulsar Ray|eagle_ray|pulsar|double|147|1.13|Pulsar double beat
+Big Bang Blobfish|blob|bigbang|pulse|155|1.23|Big Bang wobble
+Bog Minnow|minnow|moss|sway|108|0.78|Bog reed sway
+Mud Skipper|goby|mud|paddle|113|1.00|Mudskipper hand paddle
+Swamp Gulper|angler|gulp|nibble|158|1.16|Gulper jaw breathe
+Gator Gar|gar|gator|cruise|139|0.81|Gar stalk
+Mossback Snapper|puffer|mossback|hover|155|0.84|Mossback settling
+Dino Eel|dragon_eel|fossil|ripple|157|1.13|Dino spine ripple
+Ancient Amber Fish|arowana|amber|glide|149|0.93|Amber fossil float
+Will-o-Wisp Ray|manta|wisp|hover|178|1.16|Wisp lifting wings
+The Fossil Leviathan|leviathan|bone|breathe|201|0.95|Fossil waking
+Corn Kernel Carp|carp|corn|wobble|113|1.01|Corn kernel bobble
+Wheat Whiting|darter|wheat|twitch|86|0.80|Whiting head taps
+Pumpkin Puffer|puffer|pumpkin|pulse|128|1.12|Pumpkin bob
+Apple Cider Eel|ribbon|apple|sway|136|0.91|Cider ribbon drift
+Hay Bale Halibut|flounder|hay|scull|139|1.10|Halibut bottom scull
+Harvest Moon Koi|koi|moon|glide|179|0.84|Harvest moon bow
+Golden Pumpkin Ray|skate|pumpkin|paddle|153|1.05|Pumpkin wing paddle
+Hayride Haunt Eel|leviathan|hay|wobble|157|0.92|Hayride undulation
+The Headless Herring|darter|headless|twitch|122|1.18|Headless recoil
+Cog Guppy|guppy|gear|pendulum|101|0.92|Cogwheel ticks
+Bolt Minnow|minnow|bolt|double|80|1.12|Bolt ratchet
+Steam Eel|gar|steam|pulse|149|0.95|Steam pressure surge
+Tick-Tock Tuna|tuna|clock|pendulum|136|1.07|Tick-tock pivot
+Pendulum Ray|eagle_ray|pendulum|pendulum|185|1.12|Pendulum swing
+Chrono Koi|koi|chrono|spiral|162|0.99|Chrono rewind
+Grandfather Clock Whale|whale|grandfather|pendulum|206|0.93|Grandfather long tick
+Time Warp Eel|ribbon|warp|double|143|1.11|Time warp stutter
+Snowflake Smelt|minnow|snowflake|hover|100|0.76|Snowflake settling
+Sleet Sprat|darter|sleet|shiver|85|1.08|Sleet shiver
+Snowman Puffer|puffer|snowman|wobble|145|1.13|Snowman teeter
+Avalanche Eel|leviathan|avalanche|sweep|166|1.06|Avalanche wave
+Glacier Manta|manta|icewing|glide|187|0.92|Ice shelf glide
+Mammoth Walrus Fish|whale|walrus|nibble|179|1.02|Walrus tusk nod
+Northern Lights Koi|koi|aurora|sway|179|1.03|Northern lights wave
+Frost Giant Leviathan|leviathan|icecrown|cruise|193|0.94|Frost giant patrol
+The Snow Queen Ray|eagle_ray|queen|scull|181|0.92|Snow Queen curtsy
+Jade Minnow|minnow|jade|nibble|103|0.87|Jade graze
+Bamboo Shoot Fish|darter|bamboo|shiver|94|1.00|Bamboo tremor
+Lantern Puffer|puffer|lantern|hover|141|0.92|Lantern float
+Dragon Whisker Eel|dragon_eel|whisker|peek|145|1.03|Whisker feelers
+Panda Puffer|puffer|panda|paddle|135|1.17|Panda paddle
+Jade Dragon Koi|koi|jade_dragon|ripple|162|0.94|Jade dragon fan roll
+Golden Monk Fish|angler|monk|breathe|151|0.90|Monk slow breath
+Spirit Dragon Eel|dragon_eel|spirit|glide|185|1.07|Spirit ribbon glide
+The Celestial Dragon|dragon_eel|crown|spiral|193|1.16|Celestial dragon coil
+Tumbleweed Tetra|tetra|tumble|spiral|97|1.01|Tumbleweed roll
+Dust Bunny Fish|guppy|bunny|paddle|93|0.94|Dust bunny flutter
+Rattlesnake Eel|viper|rattle|shiver|118|1.12|Rattletail shiver
+Prickly Pufferfish|puffer|prickly|twitch|117|0.96|Prickle wobble
+Sheriff Shark|shark|sheriff|bank|154|0.95|Sheriff's turn
+Gold Rush Ray|skate|nugget|climb|143|0.94|Gold-seeker climb
+Desert Rose Koi|koi|rose|scull|167|1.10|Desert rose waltz
+Mirage Manta|manta|mirage|sway|181|1.03|Mirage wing shimmer
+Giant Sandworm|worm|dune|pulse|182|1.05|Sandworm wave
+The Ghost Town Whale|whale|ghosttown|breathe|201|0.85|Ghost town exhale
+Petal Pike|pike|petal|flick|101|0.99|Petal strike
+Dewdrop Darter|darter|dew|dart|83|0.93|Dewdrop skip
+Butterfly Ray|butterfly|butterfly|flutter|129|1.17|Butterfly wing beats
+Sunflower Sunfish|sunfish|sunflower|sway|143|1.01|Sunflower turn
+Rose Thorn Eel|viper|thorns|coil|151|1.15|Rose vine coil
+Morning Glory Koi|koi|morning|scull|177|0.93|Morning glory opening
+Sunrise Phoenix Fish|salmon|sunrise|climb|161|1.19|Sunrise plume lift
+The Dawn Bringer|eagle_ray|sunrise|sweep|188|1.05|Dawn Bringer wing sweep
+Tar Tetra|tetra|tar|hover|116|0.82|Tar drift
+Bubbling Guppy|guppy|bubble|pulse|103|0.97|Bubble release
+Raptor Ray|skate|raptor|bank|129|1.23|Raptor banking dive
+Sabertooth Salmon|salmon|saber|snap|135|1.05|Sabertooth chomp
+Mammoth Tusk Eel|leviathan|saber|sweep|178|1.04|Mammoth tusk sweep
+T-Rex Trout|pike|rex|snap|141|1.12|Trout roar
+Amber Dragonfly Ray|butterfly|amberwing|double|133|1.16|Dragonfly double flutter
+Bone Leviathan|leviathan|bone|ripple|199|0.96|Bone chain ripple
+The Living Fossil|coelacanth|fossil|breathe|193|1.03|Fossil fin crawl
+Ghost Guppy|guppy|ghost|glide|114|0.80|Ghost drift
+Cobweb Carp|carp|cobweb|peek|124|0.93|Cobweb peep
+Candy Corn Eel|ribbon|candy|sway|130|0.97|Candy corn sway
+Bat Ray|butterfly|bat|bank|140|1.12|Bat wingfold
+Jack-o-Lantern Puffer|puffer|jack|snap|142|1.04|Lantern grin snap
+Zombie Shark|shark|zombie|twitch|153|1.12|Zombie fin hitch
+Phantom Manta|manta|spectral|spiral|185|0.98|Phantom roll
+Grim Reaper Eel|viper|reaper|glide|175|1.05|Reaper passing
+Gem Guppy|guppy|gem|sparkle|94|0.96|Gem turn
+Glitter Goby|goby|glitter|flick|109|0.94|Glitter fin fan
+Emerald Eel|ribbon|emerald|ripple|156|1.03|Emerald ripple
+Topaz Tuna|tuna|topaz|bank|142|1.02|Topaz shoulder turn
+Amethyst Manta|manta|amethyst|scull|174|1.04|Amethyst wing fan
+Platinum Pike|pike|platinum|cruise|159|0.94|Platinum patrol
+Moonstone Ray|skate|moonstone|hover|170|1.03|Moonstone levitation
+Black Diamond Eel|gar|obsidian|coil|174|0.96|Obsidian edge roll
+The Infinity Diamond Fish|angel|infinity|sparkle|203|1.22|Infinity crown orbit

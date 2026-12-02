@@ -12,9 +12,13 @@ local ORDER = {
 	"EconomyService",
 	"WorldService",
 	"PlotService",
+	"ActionService",
+	"PunchService",
+	"InventoryService",
 	"IndexService",
 	"ShopService",
 	"FishingService",
+	"DockService",
 	"RebirthService",
 	"TutorialService",
 }

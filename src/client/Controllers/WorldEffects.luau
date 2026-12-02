@@ -1,6 +1,5 @@
 --[[
 	Local-only world effects:
-	- Opens biome gates the player has unlocked (the server still validates every cast).
 	- Hides sell/buy prompts on plots that aren't yours.
 	- Rainbow critters cycle colors; critters in tanks gently bob and sway.
 ]]
@@ -8,36 +7,12 @@
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local CollectionService = game:GetService("CollectionService")
-
-local State = require(script.Parent.State)
+local FishRig = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").FishRig)
 
 local WorldEffects = {}
 
 local player = Players.LocalPlayer
 local SWIM_DISTANCE = 140
-
-local function refreshGates()
-	local data = State.data
-	if not data then
-		return
-	end
-	for _, gate in CollectionService:GetTagged("BiomeGate") do
-		local unlocked = data.biomes[gate:GetAttribute("Biome")] == true
-		gate.CanCollide = not unlocked
-		gate.Transparency = if unlocked then 1 else 0.2
-	end
-	for _, post in CollectionService:GetTagged("BiomeGatePost") do
-		local unlocked = data.biomes[post:GetAttribute("Biome")] == true
-		local prompt = post:FindFirstChildOfClass("ProximityPrompt")
-		if prompt then
-			prompt.Enabled = not unlocked
-		end
-		local label = post:FindFirstChildOfClass("BillboardGui")
-		if label then
-			label.Enabled = not unlocked
-		end
-	end
-end
 
 local function plotOwnerOf(instance: Instance): number?
 	local plots = workspace:FindFirstChild("Plots")
@@ -96,7 +71,7 @@ local function animate()
 	end
 
 	for _, model in CollectionService:GetTagged("SwimCritter") do
-		if model:IsA("Model") and model.Parent then
+		if model:IsA("Model") and model.Parent and not model:HasTag(FishRig.TAG) then
 			local base = basePivots[model]
 			if not base then
 				base = model:GetPivot()
@@ -112,10 +87,8 @@ local function animate()
 end
 
 function WorldEffects.start()
-	State.changed:Connect(refreshGates)
-	CollectionService:GetInstanceAddedSignal("BiomeGate"):Connect(refreshGates)
-	CollectionService:GetInstanceAddedSignal("BiomeGatePost"):Connect(refreshGates)
 	task.spawn(watchPlots)
+	FishRig.start()
 	RunService.RenderStepped:Connect(animate)
 end
 

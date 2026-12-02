@@ -1,12 +1,15 @@
 --[[
-	The core loop: cast -> wait for a bite -> roll (rarity, mutation, size) -> roulette on the
-	client -> Keep or Sell.
+	The core loop: hold and release to cast from the dock -> the bobber flies down the lane and lands
+	in a biome -> wait for a bite -> roll (rarity, mutation, size) -> roulette on the client ->
+	Keep (into the bag; the player places it in a tank) or Sell.
 
-	Everything is server-authoritative. The client only asks to cast and chooses Keep/Sell; the
-	server checks the rod is equipped, the player is at a pond, the biome is unlocked, and decides
-	the result before the roulette ever starts spinning.
+	Everything is server-authoritative. The client only sends how full its power meter was and
+	chooses Keep/Sell. The server checks the rod is equipped and the player is on the dock, works out
+	the distance from Strength and the meter (Economy.castDistance), lets that distance pick the
+	biome, and decides the result before the roulette ever starts spinning. The first cast that lands
+	in a biome unlocks it for good.
 
-	Per-player state machine:  idle -> waiting (bite timer) -> pending (result shown) -> idle
+	Per-player state machine:  idle -> waiting (flight + bite timer) -> pending (result shown) -> idle
 ]]
 
 local Players = game:GetService("Players")
@@ -17,6 +20,7 @@ local Critters = require(Shared.Config.Critters)
 local Rarities = require(Shared.Config.Rarities)
 local Mutations = require(Shared.Config.Mutations)
 local Progression = require(Shared.Config.Progression)
+local Layout = require(Shared.Config.Layout)
 local Economy = require(Shared.Economy)
 local Roller = require(Shared.Roller)
 local BigNum = require(Shared.BigNum)
@@ -77,28 +81,16 @@ local function roll(data, biomeId: string)
 	}, luck, scriptedId ~= nil
 end
 
--- Keep the pending catch: into a free tank, otherwise replace the weakest critter if the new one
--- is better (the replaced one is sold), otherwise sell the new one.
+-- Keep the pending catch: it goes into the player's bag, and they place it in a tank themselves.
+-- A full bag sells it instead.
 local function keep(player: Player, data, entry)
 	local name = Critters.byId[entry.id].name
-	local slot = services.PlotService.freeSlot(data)
-	if slot then
-		services.PlotService.placeCritter(player, slot, entry)
-		return ("%s added to your aquarium!"):format(name)
+	if services.InventoryService.add(player, entry) then
+		return ("%s is in your bag. Put it in a tank!"):format(name)
 	end
-
-	local weakest, weakestIncome = services.PlotService.weakestSlot(data)
-	if weakest and Economy.critterBaseIncome(entry) > weakestIncome then
-		local old = data.critters[tostring(weakest)]
-		local value = Economy.sellValue(data, old)
-		services.EconomyService.addCash(player, value)
-		services.PlotService.placeCritter(player, weakest, entry)
-		return ("%s replaced %s (sold for %s)"):format(name, Critters.byId[old.id].name, BigNum.formatMoney(value))
-	end
-
 	local value = Economy.sellValue(data, entry)
 	services.EconomyService.addCash(player, value)
-	return ("Aquarium full - %s sold for %s"):format(name, BigNum.formatMoney(value))
+	return ("Bag full! %s sold for %s"):format(name, BigNum.formatMoney(value))
 end
 
 local function resolve(player: Player, action: string)
@@ -133,9 +125,13 @@ local function cancel(player: Player, reason: string)
 	end
 end
 
-local function onCastRequest(player: Player)
+local function onCastRequest(player: Player, power: unknown)
 	local data = services.DataService.get(player)
 	if not data or states[player] then
+		return
+	end
+	-- The client sends how full its power meter was; anything that is not a number is ignored.
+	if type(power) ~= "number" or power ~= power then
 		return
 	end
 	if not hasRodEquipped(player) then
@@ -145,15 +141,16 @@ local function onCastRequest(player: Player)
 	if not position then
 		return
 	end
-	local biomeId = services.WorldService.getFishingBiome(position)
-	if not biomeId then
-		services.NotifyService.send(player, "Stand next to a pond to cast!")
+	if not Layout.inCastZone(position) then
+		services.NotifyService.send(player, "Stand on the dock to cast!")
 		return
 	end
-	if not data.biomes[biomeId] then
-		services.NotifyService.send(player, Biomes.byId[biomeId].name .. " is locked.")
-		return
-	end
+
+	-- Strength sets how far a full cast goes and the meter how much of that is used. Where the bobber
+	-- ends up decides the biome, and every biome Strength can reach is open.
+	local distance = Economy.castDistance(data, power)
+	local biomeId = Biomes.biomeAtDistance(distance).id
+	local flight = Economy.flightTime(distance)
 
 	tokens += 1
 	local token = tokens
@@ -162,17 +159,22 @@ local function onCastRequest(player: Player)
 		biteTime = math.min(biteTime, Progression.Tutorial.biteTime)
 	end
 	states[player] = { phase = "waiting", token = token, biome = biomeId }
-	remotes.CastStarted:FireClient(player, { biome = biomeId, biteTime = biteTime })
+	remotes.CastStarted:FireClient(player, {
+		biome = biomeId,
+		biteTime = biteTime,
+		flight = flight,
+		distance = distance,
+		target = Layout.landingPoint(position, distance),
+	})
 
-	task.delay(biteTime, function()
+	task.delay(flight + biteTime, function()
 		local state = states[player]
 		if not state or state.token ~= token or state.phase ~= "waiting" then
 			return
 		end
-		-- Must still be at the same pond with the rod out.
+		-- Must still be on the dock with the rod out.
 		local pos = characterPosition(player)
-		local margin = Progression.Fishing.zoneMargin
-		if not pos or not hasRodEquipped(player) or services.WorldService.getFishingBiome(pos, margin) ~= biomeId then
+		if not pos or not hasRodEquipped(player) or not Layout.inCastZone(pos, Progression.Fishing.zoneMargin) then
 			cancel(player, "The critter got away!")
 			return
 		end
@@ -183,13 +185,17 @@ local function onCastRequest(player: Player)
 		data.stats.casts += 1
 		data.stats.catches += 1
 
+		-- The first cast that lands in a biome unlocks it for good (rebirth keeps it).
+		if not data.biomes[biomeId] then
+			data.biomes[biomeId] = true
+			services.NotifyService.send(player, Biomes.byId[biomeId].name .. " discovered!", Color3.fromRGB(120, 255, 160))
+		end
+
 		local critter = Critters.byId[entry.id]
 		local rarity = Rarities.byId[critter.rarity]
 		local mutation = Mutations.byId[entry.mutation]
 		local isNewCritter, isNewMutation = services.IndexService.discover(player, entry.id, entry.mutation)
 
-		local free = services.PlotService.freeSlot(data)
-		local _, weakestIncome = services.PlotService.weakestSlot(data)
 		local timeout = rarity.rollTime + Progression.Fishing.rouletteGrace + Progression.Fishing.decisionTimeout
 
 		remotes.CastResult:FireClient(player, {
@@ -204,8 +210,7 @@ local function onCastRequest(player: Player)
 			sellValue = Economy.sellValue(data, entry),
 			isNewCritter = isNewCritter,
 			isNewMutation = isNewMutation,
-			plotFull = free == nil,
-			beatsWeakest = free == nil and Economy.critterBaseIncome(entry) > weakestIncome,
+			bagFull = services.InventoryService.isFull(data),
 			timeout = timeout,
 		})
 
@@ -274,6 +279,15 @@ local function giveRod(player: Player)
 	tip.Parent = handle
 
 	tool.Parent = backpack
+
+	-- Hold it from the start; the hotbar still puts it away.
+	task.defer(function()
+		local character = player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if humanoid and tool.Parent == backpack then
+			humanoid:EquipTool(tool)
+		end
+	end)
 end
 
 function FishingService.isBusy(player: Player): boolean

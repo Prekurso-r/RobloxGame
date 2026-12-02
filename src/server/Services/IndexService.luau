@@ -36,7 +36,7 @@ function IndexService.discover(player: Player, critterId: string, mutationId: st
 		local biome = Biomes.byId[critter.biome]
 		services.NotifyService.send(
 			player,
-			("%s Index complete! Permanent +%s Luck and +%d%% income"):format(
+			("%s Index complete! Permanent +%sx Luck and +%d%% income"):format(
 				biome.name,
 				tostring(biome.indexReward.luck),
 				math.floor(biome.indexReward.income * 100 + 0.5)

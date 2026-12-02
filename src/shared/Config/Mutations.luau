@@ -2,7 +2,7 @@
 	Mutations: a second luck roll on every catch, layered on top of rarity.
 	Ordered rarest first so the roll checks the best mutation first. "Normal" is the fallback.
 
-	Mutation luck = sqrt(player luck) * event multiplier (see Economy.mutationLuck), so luck helps
+	Mutation luck = (1 + log10(player luck)) * event multiplier (see Economy.mutationLuck), so luck helps
 	but mutations stay special.
 ]]
 

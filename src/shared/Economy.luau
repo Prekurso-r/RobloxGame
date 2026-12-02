@@ -30,6 +30,68 @@ function Economy.upgradeCost(upgradeId: string, level: number): number
 	return upgrade.baseCost * upgrade.growth ^ level
 end
 
+-- Casting -----------------------------------------------------------------------------------------
+-- A cast travels some distance down the lane and the distance picks the biome (Biomes.biomeAtDistance).
+-- Strength sets the farthest a full-power cast can go; the power meter sets how much of that you use.
+
+-- Strength points one punch gives at a punching bag level (before the 2x QTE buff).
+function Economy.punchAt(level: number): number
+	local bag = Upgrades.byId.PunchBag
+	return (bag.baseValue :: number) * (1 + bag.perLevel) ^ level
+end
+
+function Economy.punchStrength(data): number
+	return Economy.punchAt(Economy.upgradeLevel(data, "PunchBag"))
+end
+
+-- How far (studs from the dock edge) a FULL-power cast travels at a Strength amount. Linear between
+-- anchors: 0 Strength reaches Progression.Fishing.startReach, and each biome's reachLevel reaches
+-- just inside that biome's band, so earning that Strength is what opens the biome. The last stretch
+-- runs from the final biome's Strength to the end of the lane at Biomes.maxStrength.
+function Economy.reachDistance(level: number): number
+	local cfg = Progression.Fishing
+	local prevLevel, prevDistance = 0, cfg.startReach
+	for order = 2, #Biomes.list do
+		local anchorLevel = Biomes.list[order].reachLevel
+		local anchorDistance = Biomes.bandStart(order) + cfg.reachInside
+		if level <= anchorLevel then
+			return prevDistance + (anchorDistance - prevDistance) * (level - prevLevel) / (anchorLevel - prevLevel)
+		end
+		prevLevel, prevDistance = anchorLevel, anchorDistance
+	end
+	local maxLevel = Biomes.maxStrength
+	local endDistance = Biomes.laneLength - cfg.edgeMargin
+	return prevDistance + (endDistance - prevDistance) * math.min(1, (level - prevLevel) / (maxLevel - prevLevel))
+end
+
+function Economy.maxCastDistance(data): number
+	return math.max(Progression.Fishing.minCast, Economy.reachDistance(Economy.upgradeLevel(data, "Strength")))
+end
+
+-- Distance of a cast at `power` (0..1, the hold-and-release meter): from minCast up to the full reach.
+function Economy.castDistance(data, power: number): number
+	local minCast = Progression.Fishing.minCast
+	return minCast + (Economy.maxCastDistance(data) - minCast) * math.clamp(power, 0, 1)
+end
+
+-- Seconds the bobber is in the air for a cast of `distance` studs.
+function Economy.flightTime(distance: number): number
+	local cfg = Progression.Fishing
+	return cfg.flightBase + cfg.flightPerStud * distance
+end
+
+-- The next biome Strength has not reached yet and how much more Strength it needs, or nil once the
+-- whole lane is in reach.
+function Economy.nextBiomeLevels(data): (Biomes.Biome?, number)
+	local level = Economy.upgradeLevel(data, "Strength")
+	for _, biome in Biomes.list do
+		if biome.reachLevel > level then
+			return biome, biome.reachLevel - level
+		end
+	end
+	return nil, 0
+end
+
 -- Index -----------------------------------------------------------------------------------------
 
 function Economy.isBiomeIndexComplete(data, biomeId: string): boolean
@@ -62,14 +124,24 @@ function Economy.globalIncomeMultiplier(data): number
 	return Economy.rebirthIncomeMultiplier(data.rebirths) * (1 + Economy.indexBonus(data).income)
 end
 
+-- Luck is a MULTIPLIER on every rarity roll (a tier with base odds "1 in N" hits with chance luck / N),
+-- and it multiplies up from its sources (2026-12-02: the base odds were raised to 1 in hundreds of
+-- thousands and billions, so luck now reaches millions and billions too):
+--   Lucky Bait   x(1 + perLevel) for every level
+--   Rebirth      x(1 + luckPerRebirth * rebirths)
+--   Index pages  x(1 + the sum of the finished pages' luck rewards)
+--   events       x2 .. x5 while one is running
+function Economy.baitLuck(level: number): number
+	return (1 + Upgrades.byId.Bait.perLevel) ^ level
+end
+
 -- Returns total luck plus a breakdown for the UI.
 function Economy.luck(data, event: EventMultipliers?)
 	local ev = event or NO_EVENT
-	local bait = Economy.upgradeLevel(data, "Bait") * Upgrades.byId.Bait.perLevel
-	local rebirth = data.rebirths * Progression.Rebirth.luckPerRebirth
-	local index = Economy.indexBonus(data).luck
-	local base = 1 + bait + rebirth + index
-	return base * ev.luck, {
+	local bait = Economy.baitLuck(Economy.upgradeLevel(data, "Bait"))
+	local rebirth = 1 + data.rebirths * Progression.Rebirth.luckPerRebirth
+	local index = 1 + Economy.indexBonus(data).luck
+	return bait * rebirth * index * ev.luck, {
 		base = 1,
 		bait = bait,
 		rebirth = rebirth,
@@ -81,7 +153,9 @@ end
 function Economy.mutationLuck(data, event: EventMultipliers?): number
 	local ev = event or NO_EVENT
 	local luck = Economy.luck(data, NO_EVENT)
-	return math.sqrt(luck) * ev.mutationLuck
+	-- 1 at luck 1, about 10 at luck 1e9: luck helps mutations but they stay special (a square root would
+	-- make every catch a Galaxy once luck is in the billions).
+	return (1 + math.log10(math.max(1, luck))) * ev.mutationLuck
 end
 
 function Economy.biteTime(data, event: EventMultipliers?): number

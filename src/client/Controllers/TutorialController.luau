@@ -4,7 +4,7 @@
 
 	Timeline (typical): welcome 2.5s -> cast #1 (~12s) -> cast #2 (~9s) -> cast #3 (~10s) -> wrap-up.
 
-	It only drives prompts; the server decides everything (teleport, rod, scripted rarities, finishing).
+	It only drives prompts; the server decides everything (moving to the dock, rod, scripted rarities, finishing).
 	Progress is stored server-side (starterCatches / tutorialDone), so a player who leaves mid-way
 	resumes with the gifts they have left.
 ]]
@@ -16,8 +16,8 @@ local Progression = require(Shared.Config.Progression)
 local Remotes = require(Shared.Remotes)
 
 local State = require(script.Parent.State)
-local UI = require(script.Parent.Parent.UI.PlaceholderUI)
-local Prompt = require(script.Parent.Parent.UI.PlaceholderTutorial)
+local UI = require(script.Parent.Parent.UI.GameUI)
+local Prompt = require(script.Parent.Parent.UI.TutorialPrompt)
 
 local TutorialController = {}
 
@@ -29,9 +29,9 @@ local caught = 0
 local action: RemoteEvent
 
 local KEEP_TEXT = {
-	Rare = "A Rare critter! Press KEEP - it goes in your aquarium and earns $ every second.",
-	Epic = "EPIC! Press KEEP to add it to your aquarium!",
-	Legendary = "LEGENDARY!! Press KEEP - this one earns a LOT.",
+	Rare = "A Rare critter! Press KEEP to put it in your bag.",
+	Epic = "EPIC! Press KEEP to bag it!",
+	Legendary = "LEGENDARY!! Press KEEP. This one earns a LOT.",
 }
 
 local function finishUi()
@@ -43,7 +43,7 @@ end
 
 local function outro()
 	Prompt.show(
-		"That's it! Critters earn money every second, even while you fish. Spend it on Upgrades, new biomes and Rebirths!",
+		"Your critters are in your bag. At your aquarium, press E at an empty tank to place them. Then they earn money every second!",
 		"Show me my aquarium",
 		function()
 			action:FireServer("finish")
@@ -53,7 +53,7 @@ local function outro()
 end
 
 local function promptCast(again: boolean)
-	Prompt.show(if again then "Nice! Click to cast again!" else "Click to cast your rod into the pond!")
+	Prompt.show(if again then "Nice! Hold and let go to cast again!" else "Hold the click to power up your cast, then let go to throw it!")
 end
 
 local function begin(used: number)
@@ -81,7 +81,7 @@ local function begin(used: number)
 		if not active then
 			return
 		end
-		action:FireServer("start") -- server moves us to the pond and equips the rod
+		action:FireServer("start") -- server moves us to the dock and equips the rod
 		promptCast(used > 0)
 	end)
 end

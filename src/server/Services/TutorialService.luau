@@ -3,13 +3,12 @@
 	their first three catches, which are scripted "Starter Gift" rarities (see FishingService and
 	Progression.Tutorial). This service only does the server-authoritative parts:
 
-		"start"   move the player to the first pond with the rod in hand
+		"start"   move the player to the dock with the rod in hand
 		"skip"    mark the tutorial finished (the Starter Gifts still apply to the first catches)
 		"finish"  mark it finished once all gifts are used, and bring the player home to see their tanks
 ]]
 
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
-local Biomes = require(Shared.Config.Biomes)
 local Progression = require(Shared.Config.Progression)
 local Remotes = require(Shared.Remotes)
 
@@ -36,7 +35,7 @@ local function onAction(player: Player, action: unknown)
 		if services.FishingService.isBusy(player) then
 			return
 		end
-		services.WorldService.teleportToBiome(player, Biomes.starter)
+		services.WorldService.teleportToDock(player)
 		equipRod(player)
 	elseif action == "skip" then
 		data.tutorialDone = true

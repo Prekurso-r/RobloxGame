@@ -6,6 +6,7 @@
 		LuckEvent       event id ("" when none)
 		LuckEventName   display name
 		LuckEventEnds   os.time() when it ends
+		LuckEventNext   os.time() when the next event starts (the HUD counts down to it)
 
 	Testing: set the "DebugLuckEvent" attribute on ServerScriptService to an event id
 	(e.g. "CosmicAlignment") while the game runs to force that event immediately.
@@ -103,9 +104,12 @@ function LuckEventService.start()
 	end)
 
 	task.spawn(function()
+		-- LuckEventNext (os.time) feeds the "next luck event" countdown on every client's HUD.
+		ReplicatedStorage:SetAttribute("LuckEventNext", os.time() + Progression.LuckEvents.firstDelay)
 		task.wait(Progression.LuckEvents.firstDelay)
 		while true do
 			LuckEventService.startEvent(pickEvent().id)
+			ReplicatedStorage:SetAttribute("LuckEventNext", os.time() + Progression.LuckEvents.interval)
 			task.wait(Progression.LuckEvents.interval)
 		end
 	end)

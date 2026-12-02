@@ -1,10 +1,12 @@
 --[[
-	Player plots: each player gets a plot in the hub with a grid of fish tanks. Every critter they
-	keep sits in a tank and earns money per second.
+	Player plots: each player gets a plot with a grid of fish tanks. Every critter they keep sits in
+	a tank and earns money per second. The eight plots stand along the hub's back and side walls,
+	all facing the plaza, as Catch a food's fields do (Config/Layout). Fences, the entrance arch and
+	the tanks are the Blender kit (Art), tinted in the plot's colour.
 
 	- Unlocked slots show a glass tank (empty or with a critter + income label).
 	- The next locked slot shows a "Buy Tank" prompt; slots beyond it are faint outlines.
-	- Owners can sell a critter from its tank via a ProximityPrompt.
+	- Owners place critters from their bag into empty tanks, and sell from full ones (ProximityPrompts).
 ]]
 
 local Players = game:GetService("Players")
@@ -14,15 +16,21 @@ local Critters = require(Shared.Config.Critters)
 local Rarities = require(Shared.Config.Rarities)
 local Mutations = require(Shared.Config.Mutations)
 local Progression = require(Shared.Config.Progression)
+local Layout = require(Shared.Config.Layout)
 local Economy = require(Shared.Economy)
 local BigNum = require(Shared.BigNum)
 local StudStyle = require(Shared.StudStyle)
 local CritterModel = require(Shared.CritterModel)
 
+local Art = require(script.Parent.Parent.Art)
+
 local PlotService = {}
 
-local PLOT_SIZE = 90
-local SLOT_SPACING = 12
+local MONTSERRAT = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Heavy)
+local PLOT_W = Layout.plotWidth
+local PLOT_D = Layout.plotDepth
+local SLOT_SPACING = 9
+local FRONT_MARGIN = 13 -- clear walkway between a plot's front edge and its first row of tanks
 local TANK_SIZE = Vector3.new(7, 6, 7)
 local PLOT_COLORS = {
 	Color3.fromRGB(255, 120, 120),
@@ -37,8 +45,9 @@ local PLOT_COLORS = {
 
 type Plot = {
 	index: number,
+	color: Color3,
 	model: Model,
-	origin: CFrame, -- center of the plot floor; LookVector points at the street
+	origin: CFrame, -- center of the plot floor; LookVector points at the plaza
 	owner: Player?,
 	sign: TextLabel,
 	slots: { [number]: Model },
@@ -50,29 +59,14 @@ local plotOf: { [Player]: Plot } = {}
 
 -- Geometry ---------------------------------------------------------------------------------------
 
-local function plotOrigin(index: number): CFrame
-	local cfg = Progression.Plot
-	local perRow = math.ceil(cfg.plotCount / 2)
-	local col = (index - 1) % perRow
-	local row = (index - 1) // perRow
-	local x = (col - (perRow - 1) / 2) * (PLOT_SIZE + 20)
-	local z = if row == 0 then -95 else 95
-	-- Face the street (z = 0).
-	local facing = if row == 0 then Vector3.new(0, 0, 1) else Vector3.new(0, 0, -1)
-	local pos = Vector3.new(x, 0, z)
-	return CFrame.lookAt(pos, pos + facing)
-end
-
--- Slot positions: a grid filling the back of the plot, front row nearest the street.
+-- Slot positions: a grid filling the back of the plot, front row nearest the plaza.
 local function slotCFrame(plot: Plot, slot: number): CFrame
 	local columns = Progression.Plot.columns
-	local rows = math.ceil(Progression.Plot.maxSlots / columns)
 	local col = (slot - 1) % columns
 	local row = (slot - 1) // columns
 	local x = (col - (columns - 1) / 2) * SLOT_SPACING
-	-- local -Z is forward (toward the street). Row 0 is the front row.
-	local frontZ = -((rows - 1) / 2) * SLOT_SPACING - 6
-	local z = frontZ + row * SLOT_SPACING
+	-- local -Z is forward (toward the plaza). Row 0 is the front row.
+	local z = -PLOT_D / 2 + FRONT_MARGIN + row * SLOT_SPACING
 	return plot.origin * CFrame.new(x, 0, z)
 end
 
@@ -99,12 +93,25 @@ local function makeLabel(parent: Instance, lines: { { text: string, color: Color
 		text.Text = line.text
 		text.TextColor3 = line.color
 		text.TextScaled = true
-		text.Font = Enum.Font.FredokaOne
+		text.FontFace = MONTSERRAT
 		text.TextStrokeTransparency = 0.3
 		text.Parent = gui
 	end
 	gui.Parent = parent
 	return gui
+end
+
+-- Something solid nobody sees (the kit's meshes are walk-through).
+local function solid(name: string, size: Vector3, cframe: CFrame, parent: Instance): Part
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Anchored = true
+	part.Size = size
+	part.CFrame = cframe
+	part.Transparency = 1
+	part.CanTouch = false
+	part.Parent = parent
+	return part
 end
 
 local function rarityTextColor(rarity): Color3
@@ -120,43 +127,35 @@ local function buildTank(plot: Plot, slot: number, data): Model
 	model.Name = "Slot" .. slot
 	local base = slotCFrame(plot, slot)
 
-	local pedestal = StudStyle.block({
-		name = "Pedestal",
-		size = Vector3.new(TANK_SIZE.X + 1, 1, TANK_SIZE.Z + 1),
-		cframe = base * CFrame.new(0, 0.5, 0),
-		color = Color3.fromRGB(90, 90, 100),
-		parent = model,
-	})
+	-- The studded tank from the kit on an invisible solid base (the prompts and the label hang on it).
+	local pedestal = solid("Pedestal", Vector3.new(TANK_SIZE.X + 1, 1, TANK_SIZE.Z + 1), base * CFrame.new(0, 0.5, 0), model)
+	pedestal.CanQuery = false
 	model.PrimaryPart = pedestal
+	Art.place("Tank", base, { parent = model, colors = { frame = Color3.fromRGB(60, 66, 80), base = plot.color:Lerp(Color3.new(1, 1, 1), 0.25) } })
 
-	StudStyle.block({
+	local glass = StudStyle.block({
 		name = "Glass",
-		size = TANK_SIZE,
-		cframe = base * CFrame.new(0, 1 + TANK_SIZE.Y / 2, 0),
+		size = Vector3.new(TANK_SIZE.X + 0.2, TANK_SIZE.Y - 0.2, TANK_SIZE.Z + 0.2),
+		cframe = base * CFrame.new(0, 1.4 + (TANK_SIZE.Y - 0.2) / 2, 0),
 		color = Color3.fromRGB(200, 230, 255),
 		material = Enum.Material.Glass,
-		transparency = 0.75,
+		transparency = 0.8,
 		studs = false,
 		parent = model,
 	})
-	StudStyle.block({
+	glass.CastShadow = false
+	local water = StudStyle.block({
 		name = "TankWater",
-		size = TANK_SIZE - Vector3.new(0.4, 1.4, 0.4),
-		cframe = base * CFrame.new(0, 0.8 + TANK_SIZE.Y / 2, 0),
-		color = Color3.fromRGB(80, 160, 230),
+		size = Vector3.new(TANK_SIZE.X - 0.2, TANK_SIZE.Y - 1.2, TANK_SIZE.Z - 0.2),
+		cframe = base * CFrame.new(0, 1.6 + (TANK_SIZE.Y - 1.2) / 2, 0),
+		color = Color3.fromRGB(80, 170, 235),
 		material = Enum.Material.Glass,
-		transparency = 0.6,
+		transparency = 0.65,
 		canCollide = false,
 		studs = false,
 		parent = model,
 	})
-	StudStyle.block({
-		name = "Lid",
-		size = Vector3.new(TANK_SIZE.X + 0.4, 0.4, TANK_SIZE.Z + 0.4),
-		cframe = base * CFrame.new(0, 1.2 + TANK_SIZE.Y, 0),
-		color = Color3.fromRGB(60, 60, 70),
-		parent = model,
-	})
+	water.CastShadow = false
 
 	local entry = data.critters[tostring(slot)]
 	local critter = entry and Critters.byId[entry.id]
@@ -166,16 +165,17 @@ local function buildTank(plot: Plot, slot: number, data): Model
 		-- Bigger catches look bigger, but always fit inside the tank.
 		local totalScale = math.clamp(critter.scale * (0.75 + 0.15 * entry.size), 0.7, 1.25)
 		local critterModel = CritterModel.build(critter, entry.mutation, totalScale / critter.scale)
-		critterModel:PivotTo(base * CFrame.new(0, 1 + TANK_SIZE.Y / 2, 0) * CFrame.Angles(0, math.pi / 2, 0))
+		critterModel:PivotTo(base * CFrame.new(0, 1.4 + TANK_SIZE.Y / 2, 0) * CFrame.Angles(0, math.pi / 2, 0))
 		critterModel.Parent = model
 
 		local title = critter.name
 		if mutation.id ~= "Normal" then
 			title = mutation.name .. " " .. title
 		end
+		-- The name in its rarity's colour (the user: names coloured like the rarity, as the "N" of "1 in N").
 		makeLabel(pedestal, {
-			{ text = title, color = Color3.new(1, 1, 1) },
-			{ text = rarity.name .. "  |  Size x" .. string.format("%.2f", entry.size), color = rarityTextColor(rarity) },
+			{ text = title, color = rarityTextColor(rarity) },
+			{ text = rarity.name .. "  |  Size x" .. string.format("%.2f", entry.size), color = Color3.fromRGB(225, 225, 235) },
 			{ text = BigNum.formatRate(Economy.critterIncome(data, entry)), color = Color3.fromRGB(120, 255, 120) },
 		}, TANK_SIZE.Y + 3.5)
 
@@ -190,6 +190,21 @@ local function buildTank(plot: Plot, slot: number, data): Model
 		prompt.Triggered:Connect(function(player)
 			if plot.owner == player then
 				PlotService.sellSlot(player, slot)
+			end
+		end)
+	else
+		-- An empty tank takes a critter from the bag: the one in your hand, or else the first one.
+		local prompt = Instance.new("ProximityPrompt")
+		prompt.Name = "PlacePrompt"
+		prompt.ActionText = "Place critter"
+		prompt.ObjectText = "Empty tank"
+		prompt.HoldDuration = 0
+		prompt.MaxActivationDistance = 8
+		prompt.RequiresLineOfSight = false
+		prompt.Parent = pedestal
+		prompt.Triggered:Connect(function(player)
+			if plot.owner == player then
+				PlotService.placeFromBag(player, slot)
 			end
 		end)
 	end
@@ -271,6 +286,7 @@ local function clearPlot(plot: Plot)
 	plot.owner = nil
 	plot.sign.Text = "Empty Plot"
 	plot.model:SetAttribute("Owner", nil)
+	services.WorldService.clearStation(plot.index)
 end
 
 local function assign(player: Player)
@@ -281,6 +297,7 @@ local function assign(player: Player)
 			plot.model:SetAttribute("Owner", player.UserId)
 			plotOf[player] = plot
 			PlotService.renderAll(player)
+			services.WorldService.refreshStation(player)
 			return plot
 		end
 	end
@@ -288,12 +305,18 @@ local function assign(player: Player)
 	return nil
 end
 
+-- Which plot (1..8) a player owns, or nil. The gym's punching bag of the same number is theirs.
+function PlotService.indexOf(player: Player): number?
+	local plot = plotOf[player]
+	return if plot then plot.index else nil
+end
+
 function PlotService.teleportHome(player: Player)
 	local plot = plotOf[player]
 	local character = player.Character
 	if plot and character then
 		-- Front edge of the plot, facing the tanks.
-		local spawnCf = plot.origin * CFrame.new(0, 4, -PLOT_SIZE / 2 + 6) * CFrame.Angles(0, math.pi, 0)
+		local spawnCf = plot.origin * CFrame.new(0, 4, -PLOT_D / 2 + 6) * CFrame.Angles(0, math.pi, 0)
 		character:PivotTo(spawnCf)
 	end
 end
@@ -324,6 +347,28 @@ function PlotService.placeCritter(player: Player, slot: number, entry)
 	local data = services.DataService.get(player)
 	data.critters[tostring(slot)] = entry
 	PlotService.renderSlot(player, slot)
+end
+
+-- Puts a critter from the player's bag into one of their empty tanks.
+function PlotService.placeFromBag(player: Player, slot: number)
+	local data = services.DataService.get(player)
+	if not data or slot > data.slots or data.critters[tostring(slot)] then
+		return
+	end
+	local uid = services.InventoryService.held(player)
+	if not uid then
+		local first = data.inventory[1]
+		uid = first and first.uid
+	end
+	if not uid then
+		services.NotifyService.send(player, "Your bag is empty. Go catch a critter!")
+		return
+	end
+	local entry = services.InventoryService.take(player, uid)
+	if entry then
+		PlotService.placeCritter(player, slot, entry)
+		services.DataService.markChanged(player)
+	end
 end
 
 function PlotService.sellSlot(player: Player, slot: number)
@@ -357,43 +402,79 @@ local function buildPlots()
 	folder.Name = "Plots"
 	folder.Parent = workspace
 
+	assert(Progression.Plot.plotCount <= Layout.plotCount, "Progression.Plot.plotCount is more than the map has room for")
 	for i = 1, Progression.Plot.plotCount do
-		local origin = plotOrigin(i)
+		local origin = Layout.plotCFrame(i)
 		local model = Instance.new("Model")
 		model.Name = "Plot" .. i
 
 		local color = PLOT_COLORS[(i - 1) % #PLOT_COLORS + 1]
-		local floor = StudStyle.block({ name = "Floor", size = Vector3.new(PLOT_SIZE, 1, PLOT_SIZE), cframe = origin * CFrame.new(0, 0.05, 0), color = color, parent = model })
+		local floor = StudStyle.block({ name = "Floor", size = Vector3.new(PLOT_W, 1, PLOT_D), cframe = origin * CFrame.new(0, -0.45, 0), color = color:Lerp(Color3.new(1, 1, 1), 0.35), parent = model })
 		model.PrimaryPart = floor
 
-		-- Low border on three sides, open toward the street.
-		local half = PLOT_SIZE / 2
-		for _, wall in {
-			{ Vector3.new(PLOT_SIZE, 2, 1), Vector3.new(0, 1.5, half - 0.5) },
-			{ Vector3.new(1, 2, PLOT_SIZE), Vector3.new(half - 0.5, 1.5, 0) },
-			{ Vector3.new(1, 2, PLOT_SIZE), Vector3.new(-half + 0.5, 1.5, 0) },
-		} do
-			StudStyle.block({ name = "Border", size = wall[1], cframe = origin * CFrame.new(wall[2]), color = Color3.fromRGB(240, 240, 240), parent = model })
+		-- A fence round the back and the sides (and the front either side of the arch), rails in the
+		-- plot's colour. Walk-through, like Catch a food's field fences.
+		local halfW, halfD = PLOT_W / 2, PLOT_D / 2
+		local fence = Instance.new("Folder")
+		fence.Name = "Fence"
+		fence.Parent = model
+		local function run(from: Vector3, to: Vector3)
+			local length = (to - from).Magnitude
+			local count = math.max(1, math.floor(length / 8 + 0.5))
+			local step = length / count
+			local direction = (to - from).Unit
+			-- The kit's fence runs along its own X: turn X onto `direction`.
+			local turn = CFrame.fromMatrix(Vector3.zero, direction, Vector3.yAxis)
+			for k = 0, count do
+				local at = from + direction * (k * step)
+				Art.place("FencePost", origin * CFrame.new(at) * turn, { parent = fence })
+				if k < count then
+					local mid = from + direction * ((k + 0.5) * step)
+					Art.place("Fence", origin * CFrame.new(mid) * turn, { parent = fence, scale = Vector3.new(step / 8, 1, 1), colors = { rail = color } })
+				end
+			end
 		end
-
-		local signPart = StudStyle.block({ name = "Sign", size = Vector3.new(16, 6, 1), cframe = origin * CFrame.new(0, 5, -half + 1), color = Color3.fromRGB(60, 60, 70), parent = model })
+		local edge = 1
+		local archAt = origin * CFrame.new(0, 0, -halfD + 1)
+		-- The kit meshes may still be loading: dress the plot in the background.
+		task.spawn(function()
+			run(Vector3.new(-halfW + edge, 0, halfD - edge), Vector3.new(halfW - edge, 0, halfD - edge))
+			run(Vector3.new(-halfW + edge, 0, -halfD + edge), Vector3.new(-halfW + edge, 0, halfD - edge))
+			run(Vector3.new(halfW - edge, 0, -halfD + edge), Vector3.new(halfW - edge, 0, halfD - edge))
+			run(Vector3.new(-halfW + edge, 0, -halfD + edge), Vector3.new(-12, 0, -halfD + edge))
+			run(Vector3.new(12, 0, -halfD + edge), Vector3.new(halfW - edge, 0, -halfD + edge))
+			-- The entrance arch with the owner's name, facing the plaza (the kit's front is -Z, as is a plot's).
+			Art.place("PlotArch", archAt, { parent = model, colors = { arch = color, sign = Color3.fromRGB(44, 48, 62) } })
+		end)
+		for _, x in { -10, 10 } do
+			solid("ArchPillar", Vector3.new(1.6, 11, 1.6), archAt * CFrame.new(x, 5.5, 0), model)
+		end
+		local signPart = solid("Sign", Vector3.new(17, 3.8, 0.2), archAt * CFrame.new(0, 14.4, -0.75), model)
+		signPart.CanCollide = false
+		signPart.CanQuery = false
 		local gui = Instance.new("SurfaceGui")
 		gui.Face = Enum.NormalId.Front
 		gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
 		gui.PixelsPerStud = 30
+		gui.LightInfluence = 0
 		local text = Instance.new("TextLabel")
 		text.Size = UDim2.fromScale(1, 1)
 		text.BackgroundTransparency = 1
 		text.TextScaled = true
-		text.Font = Enum.Font.FredokaOne
+		text.FontFace = MONTSERRAT
 		text.TextColor3 = Color3.new(1, 1, 1)
 		text.Text = "Empty Plot"
 		text.Parent = gui
+		local stroke = Instance.new("UIStroke")
+		stroke.Thickness = 4
+		stroke.LineJoinMode = Enum.LineJoinMode.Round
+		stroke.Parent = text
 		gui.Parent = signPart
 
 		model.Parent = folder
 		table.insert(plots, {
 			index = i,
+			color = color,
 			model = model,
 			origin = origin,
 			owner = nil,

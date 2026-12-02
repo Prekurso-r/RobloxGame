@@ -1,9 +1,10 @@
 --[[
-	Cash purchases: upgrades, tank slots and biome unlocks. All prices are validated here.
+	Cash purchases: upgrades (the punching bag included, which is what earns the Strength that reaches new
+	biomes) and tank slots.
+	All prices are validated here.
 ]]
 
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
-local Biomes = require(Shared.Config.Biomes)
 local Upgrades = require(Shared.Config.Upgrades)
 local Progression = require(Shared.Config.Progression)
 local Economy = require(Shared.Economy)
@@ -59,34 +60,13 @@ function ShopService.buySlot(player: Player)
 	services.DataService.markChanged(player)
 end
 
-function ShopService.buyBiome(player: Player, biomeId: string)
-	local data = services.DataService.get(player)
-	local biome = Biomes.byId[biomeId]
-	if not data or not biome or data.biomes[biomeId] then
-		return
-	end
-	-- Biomes unlock in order.
-	local previous = Biomes.list[biome.order - 1]
-	if previous and not data.biomes[previous.id] then
-		services.NotifyService.send(player, "Unlock " .. previous.name .. " first!")
-		return
-	end
-	if not services.EconomyService.trySpend(player, biome.unlockCost) then
-		cantAfford(player, biome.unlockCost)
-		return
-	end
-	data.biomes[biomeId] = true
-	services.NotifyService.send(player, biome.name .. " unlocked!", Color3.fromRGB(120, 255, 160))
-	services.DataService.markChanged(player)
-end
-
+-- There is no biome shop any more: a biome opens when Strength lets a cast reach it, and the first
+-- cast that lands there unlocks it for good (FishingService).
 local function onPurchaseRequest(player: Player, kind: unknown, id: unknown)
 	if kind == "upgrade" and type(id) == "string" then
 		ShopService.buyUpgrade(player, id)
 	elseif kind == "slot" then
 		ShopService.buySlot(player)
-	elseif kind == "biome" and type(id) == "string" then
-		ShopService.buyBiome(player, id)
 	end
 end
 

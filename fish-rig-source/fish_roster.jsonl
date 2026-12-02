@@ -1,0 +1,134 @@
+{"biome":"FrozenLake","name":"Brr-Minnow","id":"FrozenLake_BrrMinnow","rarity":"Common","shape":"fish","scale":0.7,"primary":[200,225,245],"secondary":[140,180,220]}
+{"biome":"FrozenLake","name":"Snowball Puffer","id":"FrozenLake_SnowballPuffer","rarity":"Uncommon","shape":"blob","scale":0.75,"primary":[250,250,255],"secondary":[170,200,230]}
+{"biome":"FrozenLake","name":"Icicle Eel","id":"FrozenLake_IcicleEel","rarity":"Rare","shape":"eel","scale":0.85,"primary":[160,225,255],"secondary":[90,160,210]}
+{"biome":"FrozenLake","name":"Penguin Shark","id":"FrozenLake_PenguinShark","rarity":"Epic","shape":"fish","scale":1,"primary":[40,40,50],"secondary":[245,245,245]}
+{"biome":"FrozenLake","name":"Frostbite Narwhal","id":"FrozenLake_FrostbiteNarwhal","rarity":"Legendary","shape":"fish","scale":1.15,"primary":[180,200,230],"secondary":[250,240,200]}
+{"biome":"FrozenLake","name":"Yeti Whale","id":"FrozenLake_YetiWhale","rarity":"Mythic","shape":"fish","scale":1.3,"primary":[245,245,250],"secondary":[120,170,220]}
+{"biome":"FrozenLake","name":"Frosty Fry","id":"FrozenLake_FrostyFry","rarity":"Common","shape":"fish","scale":0.65,"primary":[220,240,255],"secondary":[160,200,235]}
+{"biome":"FrozenLake","name":"Aurora Angelfish","id":"FrozenLake_AuroraAngelfish","rarity":"Divine","shape":"fish","scale":1.35,"primary":[120,255,200],"secondary":[180,120,255]}
+{"biome":"FrozenLake","name":"Polar Star Orca","id":"FrozenLake_PolarStarOrca","rarity":"Celestial","shape":"fish","scale":1.4,"primary":[30,30,60],"secondary":[255,255,255]}
+{"biome":"FrozenLake","name":"Blizzard Basilisk","id":"FrozenLake_BlizzardBasilisk","rarity":"Cosmic","shape":"eel","scale":1.45,"primary":[200,240,255],"secondary":[90,60,200]}
+{"biome":"JungleRiver","name":"Leafy Guppy","id":"JungleRiver_LeafyGuppy","rarity":"Common","shape":"fish","scale":0.7,"primary":[100,190,80],"secondary":[60,130,50]}
+{"biome":"JungleRiver","name":"Vine Viper Eel","id":"JungleRiver_VineViperEel","rarity":"Rare","shape":"eel","scale":0.9,"primary":[60,140,50],"secondary":[200,60,60]}
+{"biome":"JungleRiver","name":"Toucan Tuna","id":"JungleRiver_ToucanTuna","rarity":"Epic","shape":"fish","scale":1,"primary":[30,30,30],"secondary":[255,150,30]}
+{"biome":"JungleRiver","name":"Jaguar Ray","id":"JungleRiver_JaguarRay","rarity":"Legendary","shape":"ray","scale":1.15,"primary":[230,170,60],"secondary":[60,40,20]}
+{"biome":"JungleRiver","name":"Temple Golem Koi","id":"JungleRiver_TempleGolemKoi","rarity":"Mythic","shape":"fish","scale":1.3,"primary":[130,140,120],"secondary":[60,200,120]}
+{"biome":"JungleRiver","name":"Mossy Minnow","id":"JungleRiver_MossyMinnow","rarity":"Common","shape":"fish","scale":0.65,"primary":[90,150,70],"secondary":[170,200,100]}
+{"biome":"JungleRiver","name":"Golden Idol Arowana","id":"JungleRiver_GoldenIdolArowana","rarity":"Divine","shape":"fish","scale":1.35,"primary":[255,210,70],"secondary":[70,170,110]}
+{"biome":"JungleRiver","name":"Sun Serpent","id":"JungleRiver_SunSerpent","rarity":"Celestial","shape":"eel","scale":1.4,"primary":[255,190,60],"secondary":[255,255,200]}
+{"biome":"DesertOasis","name":"Sandy Sardine","id":"DesertOasis_SandySardine","rarity":"Common","shape":"fish","scale":0.7,"primary":[225,195,140],"secondary":[180,140,90]}
+{"biome":"DesertOasis","name":"Cactus Catfish","id":"DesertOasis_CactusCatfish","rarity":"Uncommon","shape":"fish","scale":0.85,"primary":[90,160,80],"secondary":[240,220,120]}
+{"biome":"DesertOasis","name":"Pharaoh Piranha","id":"DesertOasis_PharaohPiranha","rarity":"Epic","shape":"fish","scale":1,"primary":[40,70,160],"secondary":[240,200,60]}
+{"biome":"DesertOasis","name":"Sphinx Stingray","id":"DesertOasis_SphinxStingray","rarity":"Legendary","shape":"ray","scale":1.15,"primary":[215,180,110],"secondary":[60,110,190]}
+{"biome":"DesertOasis","name":"Mirage Leviathan","id":"DesertOasis_MirageLeviathan","rarity":"Mythic","shape":"eel","scale":1.3,"primary":[120,230,230],"secondary":[255,240,180]}
+{"biome":"DesertOasis","name":"The Dune Dragon","id":"DesertOasis_TheDuneDragon","rarity":"Secret","shape":"eel","scale":1.4,"primary":[200,120,50],"secondary":[255,210,90]}
+{"biome":"DesertOasis","name":"Dusty Darter","id":"DesertOasis_DustyDarter","rarity":"Common","shape":"fish","scale":0.65,"primary":[210,180,130],"secondary":[150,110,70]}
+{"biome":"DesertOasis","name":"Camel Cod","id":"DesertOasis_CamelCod","rarity":"Uncommon","shape":"fish","scale":0.85,"primary":[200,160,100],"secondary":[240,220,170]}
+{"biome":"DesertOasis","name":"Anubis Eel","id":"DesertOasis_AnubisEel","rarity":"Divine","shape":"eel","scale":1.35,"primary":[30,30,40],"secondary":[255,210,80]}
+{"biome":"DesertOasis","name":"Oasis Genie Fish","id":"DesertOasis_OasisGenieFish","rarity":"Celestial","shape":"fish","scale":1.4,"primary":[80,200,255],"secondary":[255,240,120]}
+{"biome":"LavaLake","name":"Ember Tetra","id":"LavaLake_EmberTetra","rarity":"Common","shape":"fish","scale":0.7,"primary":[255,120,40],"secondary":[255,210,60]}
+{"biome":"LavaLake","name":"Flamingo Flounder","id":"LavaLake_FlamingoFlounder","rarity":"Epic","shape":"ray","scale":1,"primary":[255,120,170],"secondary":[255,200,60]}
+{"biome":"LavaLake","name":"Phoenix Salmon","id":"LavaLake_PhoenixSalmon","rarity":"Legendary","shape":"fish","scale":1.15,"primary":[255,80,30],"secondary":[255,230,80]}
+{"biome":"LavaLake","name":"Inferno Megalodon","id":"LavaLake_InfernoMegalodon","rarity":"Secret","shape":"fish","scale":1.45,"primary":[40,20,20],"secondary":[255,60,0]}
+{"biome":"LavaLake","name":"Cinder Guppy","id":"LavaLake_CinderGuppy","rarity":"Common","shape":"fish","scale":0.65,"primary":[90,50,40],"secondary":[255,140,40]}
+{"biome":"LavaLake","name":"Dragon Koi","id":"LavaLake_DragonKoi","rarity":"Divine","shape":"fish","scale":1.35,"primary":[255,70,30],"secondary":[255,215,90]}
+{"biome":"LavaLake","name":"Solar Flare Ray","id":"LavaLake_SolarFlareRay","rarity":"Celestial","shape":"ray","scale":1.4,"primary":[255,200,50],"secondary":[255,80,20]}
+{"biome":"LavaLake","name":"Eruption Eel","id":"LavaLake_EruptionEel","rarity":"Cosmic","shape":"eel","scale":1.45,"primary":[200,40,20],"secondary":[255,230,120]}
+{"biome":"NebulaPond","name":"Star Krill","id":"NebulaPond_StarKrill","rarity":"Common","shape":"fish","scale":0.7,"primary":[255,240,150],"secondary":[200,180,255]}
+{"biome":"NebulaPond","name":"Alien Angler","id":"NebulaPond_AlienAngler","rarity":"Epic","shape":"fish","scale":1,"primary":[90,220,90],"secondary":[255,255,120]}
+{"biome":"NebulaPond","name":"Galaxy Manta","id":"NebulaPond_GalaxyManta","rarity":"Legendary","shape":"ray","scale":1.2,"primary":[60,30,120],"secondary":[255,120,255]}
+{"biome":"NebulaPond","name":"Black Hole Blobfish","id":"NebulaPond_BlackHoleBlobfish","rarity":"Mythic","shape":"blob","scale":1.3,"primary":[15,10,25],"secondary":[140,60,255]}
+{"biome":"NebulaPond","name":"The Cosmic Leviathan","id":"NebulaPond_TheCosmicLeviathan","rarity":"Secret","shape":"eel","scale":1.5,"primary":[80,40,200],"secondary":[120,255,255]}
+{"biome":"NebulaPond","name":"Stardust Sprat","id":"NebulaPond_StardustSprat","rarity":"Common","shape":"fish","scale":0.65,"primary":[200,190,255],"secondary":[120,100,200]}
+{"biome":"NebulaPond","name":"Aurora Eel","id":"NebulaPond_AuroraEel","rarity":"Uncommon","shape":"eel","scale":0.85,"primary":[100,255,200],"secondary":[150,100,255]}
+{"biome":"NebulaPond","name":"Nova Narwhal","id":"NebulaPond_NovaNarwhal","rarity":"Divine","shape":"fish","scale":1.35,"primary":[255,230,150],"secondary":[255,150,230]}
+{"biome":"NebulaPond","name":"Pulsar Ray","id":"NebulaPond_PulsarRay","rarity":"Celestial","shape":"ray","scale":1.4,"primary":[90,230,255],"secondary":[255,255,255]}
+{"biome":"NebulaPond","name":"Big Bang Blobfish","id":"NebulaPond_BigBangBlobfish","rarity":"Eternal","shape":"blob","scale":1.5,"primary":[255,255,255],"secondary":[255,160,60]}
+{"biome":"PrimordialSwamp","name":"Bog Minnow","id":"PrimordialSwamp_BogMinnow","rarity":"Common","shape":"fish","scale":0.7,"primary":[110,140,70],"secondary":[70,95,50]}
+{"biome":"PrimordialSwamp","name":"Mud Skipper","id":"PrimordialSwamp_MudSkipper","rarity":"Common","shape":"fish","scale":0.65,"primary":[140,110,80],"secondary":[95,75,55]}
+{"biome":"PrimordialSwamp","name":"Swamp Gulper","id":"PrimordialSwamp_SwampGulper","rarity":"Uncommon","shape":"blob","scale":0.85,"primary":[100,120,60],"secondary":[190,200,90]}
+{"biome":"PrimordialSwamp","name":"Gator Gar","id":"PrimordialSwamp_GatorGar","rarity":"Rare","shape":"eel","scale":0.9,"primary":[80,110,60],"secondary":[200,190,120]}
+{"biome":"PrimordialSwamp","name":"Mossback Snapper","id":"PrimordialSwamp_MossbackSnapper","rarity":"Legendary","shape":"blob","scale":1.15,"primary":[90,80,50],"secondary":[110,170,70]}
+{"biome":"PrimordialSwamp","name":"Dino Eel","id":"PrimordialSwamp_DinoEel","rarity":"Mythic","shape":"eel","scale":1.3,"primary":[110,150,90],"secondary":[240,200,90]}
+{"biome":"PrimordialSwamp","name":"Ancient Amber Fish","id":"PrimordialSwamp_AncientAmberFish","rarity":"Divine","shape":"fish","scale":1.35,"primary":[255,170,40],"secondary":[140,80,30]}
+{"biome":"PrimordialSwamp","name":"Will-o-Wisp Ray","id":"PrimordialSwamp_WilloWispRay","rarity":"Celestial","shape":"ray","scale":1.4,"primary":[150,255,200],"secondary":[40,80,70]}
+{"biome":"PrimordialSwamp","name":"The Fossil Leviathan","id":"PrimordialSwamp_TheFossilLeviathan","rarity":"Secret","shape":"eel","scale":1.45,"primary":[230,220,190],"secondary":[90,80,70]}
+{"biome":"HarvestHollow","name":"Corn Kernel Carp","id":"HarvestHollow_CornKernelCarp","rarity":"Common","shape":"fish","scale":0.7,"primary":[255,215,80],"secondary":[240,160,40]}
+{"biome":"HarvestHollow","name":"Wheat Whiting","id":"HarvestHollow_WheatWhiting","rarity":"Common","shape":"fish","scale":0.65,"primary":[225,195,120],"secondary":[170,130,70]}
+{"biome":"HarvestHollow","name":"Pumpkin Puffer","id":"HarvestHollow_PumpkinPuffer","rarity":"Uncommon","shape":"blob","scale":0.8,"primary":[255,140,30],"secondary":[90,150,50]}
+{"biome":"HarvestHollow","name":"Apple Cider Eel","id":"HarvestHollow_AppleCiderEel","rarity":"Rare","shape":"eel","scale":0.9,"primary":[210,60,50],"secondary":[250,200,90]}
+{"biome":"HarvestHollow","name":"Hay Bale Halibut","id":"HarvestHollow_HayBaleHalibut","rarity":"Epic","shape":"ray","scale":1,"primary":[230,200,110],"secondary":[180,140,60]}
+{"biome":"HarvestHollow","name":"Harvest Moon Koi","id":"HarvestHollow_HarvestMoonKoi","rarity":"Legendary","shape":"fish","scale":1.15,"primary":[255,170,60],"secondary":[255,240,200]}
+{"biome":"HarvestHollow","name":"Golden Pumpkin Ray","id":"HarvestHollow_GoldenPumpkinRay","rarity":"Divine","shape":"ray","scale":1.35,"primary":[255,210,60],"secondary":[255,140,30]}
+{"biome":"HarvestHollow","name":"Hayride Haunt Eel","id":"HarvestHollow_HayrideHauntEel","rarity":"Cosmic","shape":"eel","scale":1.45,"primary":[120,70,40],"secondary":[255,150,40]}
+{"biome":"HarvestHollow","name":"The Headless Herring","id":"HarvestHollow_TheHeadlessHerring","rarity":"Secret","shape":"fish","scale":1.45,"primary":[40,40,50],"secondary":[255,130,30]}
+{"biome":"ClockworkHall","name":"Cog Guppy","id":"ClockworkHall_CogGuppy","rarity":"Common","shape":"fish","scale":0.7,"primary":[190,150,70],"secondary":[120,90,50]}
+{"biome":"ClockworkHall","name":"Bolt Minnow","id":"ClockworkHall_BoltMinnow","rarity":"Common","shape":"fish","scale":0.65,"primary":[170,175,185],"secondary":[110,115,125]}
+{"biome":"ClockworkHall","name":"Steam Eel","id":"ClockworkHall_SteamEel","rarity":"Rare","shape":"eel","scale":0.9,"primary":[140,120,100],"secondary":[230,230,230]}
+{"biome":"ClockworkHall","name":"Tick-Tock Tuna","id":"ClockworkHall_TickTockTuna","rarity":"Epic","shape":"fish","scale":1,"primary":[200,160,60],"secondary":[60,60,70]}
+{"biome":"ClockworkHall","name":"Pendulum Ray","id":"ClockworkHall_PendulumRay","rarity":"Mythic","shape":"ray","scale":1.3,"primary":[170,130,60],"secondary":[240,220,150]}
+{"biome":"ClockworkHall","name":"Chrono Koi","id":"ClockworkHall_ChronoKoi","rarity":"Divine","shape":"fish","scale":1.35,"primary":[120,220,255],"secondary":[255,210,90]}
+{"biome":"ClockworkHall","name":"Grandfather Clock Whale","id":"ClockworkHall_GrandfatherClockWhale","rarity":"Celestial","shape":"fish","scale":1.4,"primary":[110,70,40],"secondary":[255,230,150]}
+{"biome":"ClockworkHall","name":"Time Warp Eel","id":"ClockworkHall_TimeWarpEel","rarity":"Cosmic","shape":"eel","scale":1.45,"primary":[90,60,200],"secondary":[120,255,255]}
+{"biome":"FrostyPeaks","name":"Snowflake Smelt","id":"FrostyPeaks_SnowflakeSmelt","rarity":"Common","shape":"fish","scale":0.7,"primary":[230,240,255],"secondary":[170,200,240]}
+{"biome":"FrostyPeaks","name":"Sleet Sprat","id":"FrostyPeaks_SleetSprat","rarity":"Common","shape":"fish","scale":0.65,"primary":[190,210,235],"secondary":[130,160,210]}
+{"biome":"FrostyPeaks","name":"Snowman Puffer","id":"FrostyPeaks_SnowmanPuffer","rarity":"Uncommon","shape":"blob","scale":0.8,"primary":[250,250,255],"secondary":[255,130,40]}
+{"biome":"FrostyPeaks","name":"Avalanche Eel","id":"FrostyPeaks_AvalancheEel","rarity":"Rare","shape":"eel","scale":0.9,"primary":[230,240,250],"secondary":[120,150,190]}
+{"biome":"FrostyPeaks","name":"Glacier Manta","id":"FrostyPeaks_GlacierManta","rarity":"Legendary","shape":"ray","scale":1.15,"primary":[140,200,250],"secondary":[240,250,255]}
+{"biome":"FrostyPeaks","name":"Mammoth Walrus Fish","id":"FrostyPeaks_MammothWalrusFish","rarity":"Mythic","shape":"blob","scale":1.3,"primary":[140,100,70],"secondary":[240,230,210]}
+{"biome":"FrostyPeaks","name":"Northern Lights Koi","id":"FrostyPeaks_NorthernLightsKoi","rarity":"Divine","shape":"fish","scale":1.35,"primary":[90,255,180],"secondary":[200,120,255]}
+{"biome":"FrostyPeaks","name":"Frost Giant Leviathan","id":"FrostyPeaks_FrostGiantLeviathan","rarity":"Cosmic","shape":"eel","scale":1.45,"primary":[120,170,255],"secondary":[30,40,90]}
+{"biome":"FrostyPeaks","name":"The Snow Queen Ray","id":"FrostyPeaks_TheSnowQueenRay","rarity":"Secret","shape":"ray","scale":1.45,"primary":[255,255,255],"secondary":[120,200,255]}
+{"biome":"JadeTemple","name":"Jade Minnow","id":"JadeTemple_JadeMinnow","rarity":"Common","shape":"fish","scale":0.7,"primary":[90,190,130],"secondary":[50,130,90]}
+{"biome":"JadeTemple","name":"Bamboo Shoot Fish","id":"JadeTemple_BambooShootFish","rarity":"Common","shape":"fish","scale":0.65,"primary":[160,200,90],"secondary":[100,150,60]}
+{"biome":"JadeTemple","name":"Lantern Puffer","id":"JadeTemple_LanternPuffer","rarity":"Uncommon","shape":"blob","scale":0.8,"primary":[240,70,60],"secondary":[255,210,80]}
+{"biome":"JadeTemple","name":"Dragon Whisker Eel","id":"JadeTemple_DragonWhiskerEel","rarity":"Rare","shape":"eel","scale":0.9,"primary":[220,60,50],"secondary":[255,210,90]}
+{"biome":"JadeTemple","name":"Panda Puffer","id":"JadeTemple_PandaPuffer","rarity":"Epic","shape":"blob","scale":1,"primary":[245,245,245],"secondary":[30,30,35]}
+{"biome":"JadeTemple","name":"Jade Dragon Koi","id":"JadeTemple_JadeDragonKoi","rarity":"Legendary","shape":"fish","scale":1.15,"primary":[60,180,110],"secondary":[255,215,80]}
+{"biome":"JadeTemple","name":"Golden Monk Fish","id":"JadeTemple_GoldenMonkFish","rarity":"Divine","shape":"fish","scale":1.35,"primary":[255,200,60],"secondary":[220,90,40]}
+{"biome":"JadeTemple","name":"Spirit Dragon Eel","id":"JadeTemple_SpiritDragonEel","rarity":"Celestial","shape":"eel","scale":1.4,"primary":[120,255,200],"secondary":[255,255,255]}
+{"biome":"JadeTemple","name":"The Celestial Dragon","id":"JadeTemple_TheCelestialDragon","rarity":"Secret","shape":"eel","scale":1.5,"primary":[255,230,120],"secondary":[60,200,140]}
+{"biome":"DustyDunes","name":"Tumbleweed Tetra","id":"DustyDunes_TumbleweedTetra","rarity":"Common","shape":"fish","scale":0.7,"primary":[200,170,110],"secondary":[150,120,70]}
+{"biome":"DustyDunes","name":"Dust Bunny Fish","id":"DustyDunes_DustBunnyFish","rarity":"Common","shape":"fish","scale":0.65,"primary":[215,195,160],"secondary":[165,140,105]}
+{"biome":"DustyDunes","name":"Rattlesnake Eel","id":"DustyDunes_RattlesnakeEel","rarity":"Uncommon","shape":"eel","scale":0.85,"primary":[180,140,80],"secondary":[90,60,40]}
+{"biome":"DustyDunes","name":"Prickly Pufferfish","id":"DustyDunes_PricklyPufferfish","rarity":"Rare","shape":"blob","scale":0.9,"primary":[110,170,80],"secondary":[240,140,170]}
+{"biome":"DustyDunes","name":"Sheriff Shark","id":"DustyDunes_SheriffShark","rarity":"Epic","shape":"fish","scale":1,"primary":[120,120,130],"secondary":[255,210,60]}
+{"biome":"DustyDunes","name":"Gold Rush Ray","id":"DustyDunes_GoldRushRay","rarity":"Legendary","shape":"ray","scale":1.15,"primary":[230,180,60],"secondary":[130,90,40]}
+{"biome":"DustyDunes","name":"Desert Rose Koi","id":"DustyDunes_DesertRoseKoi","rarity":"Divine","shape":"fish","scale":1.35,"primary":[255,120,150],"secondary":[255,220,170]}
+{"biome":"DustyDunes","name":"Mirage Manta","id":"DustyDunes_MirageManta","rarity":"Celestial","shape":"ray","scale":1.4,"primary":[120,220,255],"secondary":[255,230,170]}
+{"biome":"DustyDunes","name":"Giant Sandworm","id":"DustyDunes_GiantSandworm","rarity":"Cosmic","shape":"eel","scale":1.45,"primary":[210,160,90],"secondary":[120,70,40]}
+{"biome":"DustyDunes","name":"The Ghost Town Whale","id":"DustyDunes_TheGhostTownWhale","rarity":"Secret","shape":"fish","scale":1.5,"primary":[230,230,220],"secondary":[120,100,90]}
+{"biome":"GardenOfDawn","name":"Petal Pike","id":"GardenOfDawn_PetalPike","rarity":"Common","shape":"fish","scale":0.7,"primary":[255,190,210],"secondary":[240,130,170]}
+{"biome":"GardenOfDawn","name":"Dewdrop Darter","id":"GardenOfDawn_DewdropDarter","rarity":"Common","shape":"fish","scale":0.65,"primary":[180,230,255],"secondary":[120,190,240]}
+{"biome":"GardenOfDawn","name":"Butterfly Ray","id":"GardenOfDawn_ButterflyRay","rarity":"Rare","shape":"ray","scale":0.9,"primary":[255,150,60],"secondary":[80,60,160]}
+{"biome":"GardenOfDawn","name":"Sunflower Sunfish","id":"GardenOfDawn_SunflowerSunfish","rarity":"Epic","shape":"fish","scale":1,"primary":[255,210,40],"secondary":[120,80,40]}
+{"biome":"GardenOfDawn","name":"Rose Thorn Eel","id":"GardenOfDawn_RoseThornEel","rarity":"Legendary","shape":"eel","scale":1.15,"primary":[210,30,60],"secondary":[60,140,60]}
+{"biome":"GardenOfDawn","name":"Morning Glory Koi","id":"GardenOfDawn_MorningGloryKoi","rarity":"Divine","shape":"fish","scale":1.35,"primary":[150,120,255],"secondary":[255,240,200]}
+{"biome":"GardenOfDawn","name":"Sunrise Phoenix Fish","id":"GardenOfDawn_SunrisePhoenixFish","rarity":"Celestial","shape":"fish","scale":1.4,"primary":[255,150,50],"secondary":[255,240,120]}
+{"biome":"GardenOfDawn","name":"The Dawn Bringer","id":"GardenOfDawn_TheDawnBringer","rarity":"Secret","shape":"ray","scale":1.5,"primary":[255,230,170],"secondary":[255,150,90]}
+{"biome":"TarPits","name":"Tar Tetra","id":"TarPits_TarTetra","rarity":"Common","shape":"fish","scale":0.7,"primary":[50,45,45],"secondary":[120,100,80]}
+{"biome":"TarPits","name":"Bubbling Guppy","id":"TarPits_BubblingGuppy","rarity":"Common","shape":"fish","scale":0.65,"primary":[80,70,60],"secondary":[160,130,90]}
+{"biome":"TarPits","name":"Raptor Ray","id":"TarPits_RaptorRay","rarity":"Rare","shape":"ray","scale":0.9,"primary":[110,140,80],"secondary":[200,170,90]}
+{"biome":"TarPits","name":"Sabertooth Salmon","id":"TarPits_SabertoothSalmon","rarity":"Epic","shape":"fish","scale":1,"primary":[200,150,90],"secondary":[255,250,240]}
+{"biome":"TarPits","name":"Mammoth Tusk Eel","id":"TarPits_MammothTuskEel","rarity":"Legendary","shape":"eel","scale":1.15,"primary":[150,100,60],"secondary":[245,240,225]}
+{"biome":"TarPits","name":"T-Rex Trout","id":"TarPits_TRexTrout","rarity":"Mythic","shape":"fish","scale":1.3,"primary":[90,140,70],"secondary":[230,200,120]}
+{"biome":"TarPits","name":"Amber Dragonfly Ray","id":"TarPits_AmberDragonflyRay","rarity":"Divine","shape":"ray","scale":1.35,"primary":[255,170,40],"secondary":[110,60,20]}
+{"biome":"TarPits","name":"Bone Leviathan","id":"TarPits_BoneLeviathan","rarity":"Cosmic","shape":"eel","scale":1.45,"primary":[240,235,220],"secondary":[60,50,50]}
+{"biome":"TarPits","name":"The Living Fossil","id":"TarPits_TheLivingFossil","rarity":"Secret","shape":"fish","scale":1.5,"primary":[230,220,190],"secondary":[255,200,90]}
+{"biome":"SpookyHollow","name":"Ghost Guppy","id":"SpookyHollow_GhostGuppy","rarity":"Common","shape":"fish","scale":0.7,"primary":[230,240,250],"secondary":[170,190,210]}
+{"biome":"SpookyHollow","name":"Cobweb Carp","id":"SpookyHollow_CobwebCarp","rarity":"Common","shape":"fish","scale":0.65,"primary":[150,150,165],"secondary":[100,100,115]}
+{"biome":"SpookyHollow","name":"Candy Corn Eel","id":"SpookyHollow_CandyCornEel","rarity":"Uncommon","shape":"eel","scale":0.85,"primary":[255,170,30],"secondary":[255,250,240]}
+{"biome":"SpookyHollow","name":"Bat Ray","id":"SpookyHollow_BatRay","rarity":"Rare","shape":"ray","scale":0.9,"primary":[60,50,70],"secondary":[150,60,200]}
+{"biome":"SpookyHollow","name":"Jack-o-Lantern Puffer","id":"SpookyHollow_JackoLanternPuffer","rarity":"Epic","shape":"blob","scale":1,"primary":[255,130,20],"secondary":[40,30,30]}
+{"biome":"SpookyHollow","name":"Zombie Shark","id":"SpookyHollow_ZombieShark","rarity":"Legendary","shape":"fish","scale":1.15,"primary":[120,170,110],"secondary":[80,60,70]}
+{"biome":"SpookyHollow","name":"Phantom Manta","id":"SpookyHollow_PhantomManta","rarity":"Celestial","shape":"ray","scale":1.4,"primary":[200,255,240],"secondary":[130,90,220]}
+{"biome":"SpookyHollow","name":"Grim Reaper Eel","id":"SpookyHollow_GrimReaperEel","rarity":"Cosmic","shape":"eel","scale":1.45,"primary":[30,25,35],"secondary":[170,255,200]}
+{"biome":"DiamondVault","name":"Gem Guppy","id":"DiamondVault_GemGuppy","rarity":"Common","shape":"fish","scale":0.7,"primary":[120,220,255],"secondary":[70,160,230]}
+{"biome":"DiamondVault","name":"Glitter Goby","id":"DiamondVault_GlitterGoby","rarity":"Common","shape":"fish","scale":0.65,"primary":[220,220,240],"secondary":[160,160,200]}
+{"biome":"DiamondVault","name":"Emerald Eel","id":"DiamondVault_EmeraldEel","rarity":"Rare","shape":"eel","scale":0.9,"primary":[40,200,100],"secondary":[200,255,220]}
+{"biome":"DiamondVault","name":"Topaz Tuna","id":"DiamondVault_TopazTuna","rarity":"Epic","shape":"fish","scale":1,"primary":[255,190,40],"secondary":[255,240,170]}
+{"biome":"DiamondVault","name":"Amethyst Manta","id":"DiamondVault_AmethystManta","rarity":"Legendary","shape":"ray","scale":1.15,"primary":[160,70,230],"secondary":[230,200,255]}
+{"biome":"DiamondVault","name":"Platinum Pike","id":"DiamondVault_PlatinumPike","rarity":"Mythic","shape":"fish","scale":1.3,"primary":[225,230,240],"secondary":[150,160,180]}
+{"biome":"DiamondVault","name":"Moonstone Ray","id":"DiamondVault_MoonstoneRay","rarity":"Celestial","shape":"ray","scale":1.4,"primary":[210,230,255],"secondary":[150,170,230]}
+{"biome":"DiamondVault","name":"Black Diamond Eel","id":"DiamondVault_BlackDiamondEel","rarity":"Cosmic","shape":"eel","scale":1.45,"primary":[25,25,40],"secondary":[200,220,255]}
+{"biome":"DiamondVault","name":"The Infinity Diamond Fish","id":"DiamondVault_TheInfinityDiamondFish","rarity":"Secret","shape":"fish","scale":1.5,"primary":[255,255,255],"secondary":[120,240,255]}
