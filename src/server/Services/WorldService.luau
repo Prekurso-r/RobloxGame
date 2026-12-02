@@ -1,21 +1,4 @@
---[[
-	Builds the world at server start, laid out and styled like Catch a food (2026-12-02, the user:
-	"The 3D map layout and style needs to be identical to the Catch a food project"). The map is in
-	Config/Layout:
-
-	  - the hub: studded lime ground with a faint big checker, tall terracotta checker walls with a
-	    green studded lip, the plots along the back and side walls (PlotService), the sell stall by
-	    the mouth;
-	  - the brown dock across the mouth of the corridor: stepping on it readies the rod (the client's
-	    FishingController), and a rail along its water edge keeps everyone off the water;
-	  - the corridor: fifteen biome bands of water, each with its own banks, canyon walls and lip,
-	    decorations, and a pair of gate towers carrying its name where it starts;
-	  - Catch a food's lighting, and a sea far below so the map floats.
-
-	Ground and walls are studded Parts exactly as in Catch a food (engine studs + the toolbox checker
-	Texture). The props (dock, stall, towers, trees, rocks ...) are the Blender kit (Art), blocky and
-	studded, recoloured per biome from Config/Biomes.
-]]
+-- Builds the hub, the fishing dock, the studded canyon and the plot training stations.
 
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
@@ -28,6 +11,7 @@ local Economy = require(Shared.Economy)
 local BigNum = require(Shared.BigNum)
 
 local Art = require(script.Parent.Parent.Art)
+local TrainingArt = require(script.Parent.Parent.TrainingArt)
 
 local WorldService = {}
 
@@ -102,12 +86,15 @@ local function wall(name: string, from: Vector3, to: Vector3, color: Color3, lip
 	local centre = Vector3.new((from.X + to.X) / 2, (height + WALL_BOTTOM) / 2, (from.Z + to.Z) / 2)
 	local slab = block(name, size, CFrame.new(centre), color, parent, false)
 	for _, face in inner do
-		checker(slab, face, 10, 0.86)
+		-- The engine tiles its square stud surface on these vertical faces. The broad checker is a second layer.
+		slab[face.Name .. "Surface"] = Enum.SurfaceType.Studs
+		checker(slab, face, 10, 0.89)
 	end
 	-- The lip overhangs only across the wall's thickness: two lips end to end then never overlap.
 	local thinX = size.X < size.Z
 	local lipSize = Vector3.new(size.X + (if thinX then 1.2 else 0), 3, size.Z + (if thinX then 0 else 1.2))
 	local lipPart = block(name .. "Lip", lipSize, CFrame.new(centre.X, height + 1.5 + (lift or 0), centre.Z), lip, parent)
+	for _, face in inner do lipPart[face.Name .. "Surface"] = Enum.SurfaceType.Studs end
 	lipPart.CastShadow = true
 	return slab
 end
@@ -262,8 +249,8 @@ local function buildBiome(biome)
 
 	-- Water, and the floor under it.
 	local water = block("Water", Vector3.new(waterHalf * 2, 8, length), CFrame.new(0, Layout.waterY - 4, centerZ), theme.water, folder, false)
-	water.Material = theme.waterMaterial
-	water.Transparency = 0.15 -- low enough that each band's water colour reads
+	water.Material = Enum.Material.Glass
+	water.Transparency = 0.59 -- clear enough to see the fish below while preserving each band's tint
 	water.CanCollide = false
 	water.CanQuery = false
 	water.CastShadow = false
@@ -286,11 +273,20 @@ local function buildBiome(biome)
 		line.CanQuery = false
 	end
 
-	-- The gate: a studded tower on each bank carrying the biome's name toward the dock.
+	-- The landmark pylons are sculpted in the local palette. Biome names are displayed in the HUD.
 	for _, side in { -1, 1 } do
-		local at = CFrame.new(side * (half - 5), 0, zStart + 4)
-		Art.place("GateTower", at, { colors = { stone = theme.wall:Lerp(Color3.new(1, 1, 1), 0.2), cap = theme.lip, banner = Color3.fromRGB(44, 48, 62) }, parent = folder })
-		signText(biome.name, Vector3.new(6.6, 4.6, 0.2), at * CFrame.new(0, 27, -4.75), folder)
+		local at = CFrame.new(side * (half - 5.1), 0, zStart + 4)
+		block("Gate Foot", Vector3.new(8.3, 2.4, 7.8), at*CFrame.new(0,1.1,0), theme.wall, folder)
+		block("Gate Pier", Vector3.new(6.2, 14.2, 5.5), at*CFrame.new(0,8.5,0), theme.wall:Lerp(Color3.new(1,1,1),0.14), folder)
+		for _, y in { 3.45, 11.9, 15.3 } do
+			local belt = block("Gate Belt", Vector3.new(6.7,0.82,6.0), at*CFrame.new(0,y,0),theme.accent,folder)
+			belt.FrontSurface=Enum.SurfaceType.Studs
+		end
+		block("Gate Crown",Vector3.new(7.1,1.15,6.8),at*CFrame.new(0,16.5,0),theme.lip,folder)
+		block("Gate Stepped Cap",Vector3.new(5.45,1.05,5.15),at*CFrame.new(0,17.5,0),theme.lip,folder)
+		local beacon = block("Gate Beacon",Vector3.new(1.25,2.3,1.27),at*CFrame.new(0,19.1,0),theme.water:Lerp(Color3.new(1,1,1),0.27),folder,false)
+		beacon.Material=Enum.Material.Neon
+		beacon.CastShadow=false
 	end
 
 	-- Decorations on the banks, turned so they show their front to the water.
@@ -417,10 +413,12 @@ local function buildGym()
 		local folder = Instance.new("Folder")
 		folder.Name = "Station" .. i
 		folder:SetAttribute("Index", i)
-		folder:SetAttribute("Hang", stand.Position + BAG_HANG)
+		local hanger = stand * CFrame.new(BAG_HANG)
+		folder:SetAttribute("Hang", hanger.Position)
+		folder:SetAttribute("HangFrame", hanger)
 		folder.Parent = gym
-		Art.place("BagStand", stand, { parent = folder, name = "Stand" })
-		local nameLabel, levelLabel = stationSign(folder, stand * CFrame.new(0, 14.3, 1.1))
+		TrainingArt.stand(folder, stand)
+		local nameLabel, levelLabel = stationSign(folder, stand * CFrame.new(0, 13.35, 2.145))
 		nameLabel.Text = "FREE BAG"
 		stations[i] = { model = folder, stand = stand, nameLabel = nameLabel, levelLabel = levelLabel, owner = nil, level = -1 }
 		task.wait()
@@ -435,13 +433,7 @@ local function setBag(station: Station, level: number)
 		old:Destroy()
 	end
 	local tier = math.clamp(level // 10 + 1, 1, #BAG_TIERS)
-	local width = 1 + 0.012 * level
-	Art.place("BagBody", CFrame.new(station.stand.Position + BAG_HANG), {
-		parent = station.model,
-		name = "Bag",
-		colors = { bag = BAG_TIERS[tier] },
-		scale = Vector3.new(width, 1, width),
-	})
+	TrainingArt.bag(station.model, station.stand * CFrame.new(BAG_HANG), BAG_TIERS[tier], level)
 	station.level = level
 end
 

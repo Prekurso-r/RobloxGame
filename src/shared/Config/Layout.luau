@@ -1,24 +1,5 @@
 --!strict
---[[
-	Where everything stands, laid out like Catch a food (2026-12-02, user: "The 3D map layout and
-	style needs to be identical to the Catch a food project"): a walled hub of studded lime ground
-	with the plots along its back wall and both side walls, all facing in, and at its front a mouth
-	that opens into the corridor of biomes. Top-down, +Z is "north" (toward the biomes), +X is east:
-
-	        the canyon: fifteen biome bands of water, one after another (Biomes.biomeLength each),
-	        banks either side, checker walls with a lip, a gate tower pair at every band
-	             |~~~~~~~~~~~~~~~~~~~~~~~~~~~~~|
-	             |=========  dock  ============|   <- the brown dock: stepping on it readies the rod
-	   ==========|                             |==========  front wall (the hub's mouth)
-	   | [L2]                 [sell]                [R2] |
-	   | [L1]                 plaza                 [R1] |
-	   |       [B1]     [B2]       [B3]     [B4]         |
-	   ===================================================  back wall
-
-	Players cannot walk onto the water or the banks (the dock's rail and the canyon walls keep them
-	off); the only way into a biome is to cast into it. This one file is the map, so PlotService,
-	WorldService, the server's cast check and the client's cast preview all agree.
-]]
+-- Hub, four aquarium plots and the corridor. A plot's local -Z points at the plaza.
 
 local PLOT_WIDTH = 58 -- along the plot's own X (the six tank columns)
 local PLOT_DEPTH = 56 -- along the plot's own Z (its front edge faces the plaza)
@@ -50,55 +31,28 @@ local Layout = {
 	dockLockZ = MOUTH_Z + DOCK_DEPTH - 7, -- where a player is held while they cast (2026-12-02: no walking on the dock)
 	dockExit = Vector3.new(0, 3, MOUTH_Z - 14), -- where Leave puts them: in the hub, off the dock
 
-	-- The gym: one punching bag per plot, in a row across the plaza. A player punches their own.
-	gymZ = 14,
-	gymSpacing = 22,
+	-- One training station just outside each aquarium entrance. A player trains at their own bag.
 	punchOffset = Vector3.new(0, 0, -4.6), -- where the puncher stands, from the bag's stand
 	sellShop = CFrame.lookAt(Vector3.new(112, 0, 50), Vector3.new(112, 0, 0)), -- faces the plaza
 }
 
--- The order players get plots in: nearest the dock first. "L"/"R" are the side walls (n: 1 nearest
--- the back, 2 nearest the mouth); "B" is the back row (n: 1..4 from west to east).
-type Slot = { side: string, n: number }
-local ORDER: { Slot } = {
-	{ side = "L", n = 2 },
-	{ side = "R", n = 2 },
-	{ side = "L", n = 1 },
-	{ side = "R", n = 1 },
-	{ side = "B", n = 2 },
-	{ side = "B", n = 3 },
-	{ side = "B", n = 1 },
-	{ side = "B", n = 4 },
-}
+-- Side walls, nearest to the dock first. Each slot gets its own outside training station.
+local ORDER = { { -1, 2 }, { 1, 2 }, { -1, 1 }, { 1, 1 } }
 Layout.plotCount = #ORDER
 
-local BACK_FRONT = HUB_BACK_Z + PLOT_DEPTH -- the back row's front edge
-local SIDE_FIRST = BACK_FRONT + 10 + PLOT_WIDTH / 2 -- centre of the side plot nearest the back
+local SIDE_FIRST = HUB_BACK_Z + PLOT_DEPTH + 10 + PLOT_WIDTH / 2
 
--- Center of plot `index` as a CFrame whose LookVector points at the plaza (a plot's local -Z is its
--- front, the convention PlotService always used).
 function Layout.plotCFrame(index: number): CFrame
-	local entry = ORDER[index]
-	local kind, n = entry.side, entry.n
-	if kind == "B" then
-		local x = (n - 2.5) * (PLOT_WIDTH + GAP)
-		local pos = Vector3.new(x, 0, HUB_BACK_Z + PLOT_DEPTH / 2)
-		return CFrame.lookAt(pos, pos + Vector3.new(0, 0, 1))
-	end
-	local z = SIDE_FIRST + (n - 1) * (PLOT_WIDTH + GAP)
-	local x = HUB_HALF_X - PLOT_DEPTH / 2
-	if kind == "L" then
-		local pos = Vector3.new(-x, 0, z)
-		return CFrame.lookAt(pos, pos + Vector3.new(1, 0, 0))
-	end
-	local pos = Vector3.new(x, 0, z)
-	return CFrame.lookAt(pos, pos + Vector3.new(-1, 0, 0))
+	local slot = ORDER[index]
+	local side, row = slot[1], slot[2]
+	local z = SIDE_FIRST + (row - 1) * (PLOT_WIDTH + GAP)
+	local x = side * (HUB_HALF_X - PLOT_DEPTH / 2)
+	local position = Vector3.new(x, 0, z)
+	return CFrame.lookAt(position, position - Vector3.new(side, 0, 0))
 end
 
--- The stand of punching bag `index` (1..plotCount): faces -Z (the puncher stands on that side).
 function Layout.gymStand(index: number): CFrame
-	local x = (index - (Layout.plotCount + 1) / 2) * Layout.gymSpacing
-	return CFrame.new(x, 0, Layout.gymZ)
+	return Layout.plotCFrame(index) * CFrame.new(-13.0, 0, -PLOT_DEPTH / 2 - 7.0)
 end
 
 -- Is a character standing on the dock (where the rod readies itself and casts start)? `margin`

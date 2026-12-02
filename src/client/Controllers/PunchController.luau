@@ -1,6 +1,6 @@
 --[[
 	Punching (2026-12-02): stand at your own bag in the hub gym (the one with your name on it) and punch
-	by clicking, holding the mouse, or using the on-screen PUNCH key. Each punch plays a fist animation,
+	by clicking, holding the mouse, tapping the bag, or using the right trigger. Each punch plays a fist animation,
 	swings the bag and tells the server, which adds Strength (PunchService) and answers with how much.
 	A QTE ring now and then (QteStart) doubles the Strength of every punch for a few seconds if you
 	press while it is on its target.
@@ -86,7 +86,8 @@ local function updateSwings(dt: number)
 			if settled then
 				state.angle, state.velocity = 0, 0
 			end
-			bag:PivotTo(CFrame.new(hangOf(s)) * CFrame.Angles(state.angle, 0, 0))
+			local rest = s:GetAttribute("HangFrame") :: CFrame?
+			bag:PivotTo((rest or CFrame.new(hangOf(s))) * CFrame.Angles(state.angle, 0, 0))
 			if settled then
 				swings[s] = nil
 			end
@@ -122,7 +123,6 @@ local function setActive(on: boolean)
 	end
 	active = on
 	held = false
-	PunchUI.setActive(on)
 	if on then
 		local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 		if humanoid then
@@ -175,11 +175,16 @@ function PunchController.start()
 			held = false
 		end
 	end)
-	PunchUI.onButton(function()
-		held = true
-		punch()
-	end, function()
-		held = false
+	UserInputService.TouchTapInWorld:Connect(function(position, processed)
+		if processed or not active or not station then return end
+		local bag = station:FindFirstChild("Bag")
+		local camera = workspace.CurrentCamera
+		if not bag or not camera then return end
+		local ray = camera:ScreenPointToRay(position.X, position.Y)
+		local params = RaycastParams.new()
+		params.FilterType = Enum.RaycastFilterType.Include
+		params.FilterDescendantsInstances = {bag}
+		if workspace:Raycast(ray.Origin,ray.Direction*160,params) then punch() end
 	end)
 	RunService.Heartbeat:Connect(step)
 

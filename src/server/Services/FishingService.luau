@@ -25,6 +25,7 @@ local Economy = require(Shared.Economy)
 local Roller = require(Shared.Roller)
 local BigNum = require(Shared.BigNum)
 local Remotes = require(Shared.Remotes)
+local TackleArt = require(Shared.TackleArt)
 
 local FishingService = {}
 
@@ -250,33 +251,7 @@ local function giveRod(player: Player)
 	tool.CanBeDropped = false
 	tool.Grip = CFrame.new(0, -2.5, 0) * CFrame.Angles(math.rad(-30), 0, 0)
 
-	local handle = Instance.new("Part")
-	handle.Name = "Handle"
-	handle.Size = Vector3.new(0.4, 6, 0.4)
-	handle.Color = Color3.fromRGB(120, 80, 45)
-	handle.CanCollide = false
-	handle.Massless = true
-	handle.TopSurface = Enum.SurfaceType.Studs
-	handle.BottomSurface = Enum.SurfaceType.Inlet
-	handle.Parent = tool
-
-	local reel = Instance.new("Part")
-	reel.Name = "Reel"
-	reel.Size = Vector3.new(0.8, 0.8, 0.8)
-	reel.Color = Color3.fromRGB(60, 60, 70)
-	reel.CanCollide = false
-	reel.Massless = true
-	reel.CFrame = handle.CFrame * CFrame.new(0.5, -1.5, 0)
-	reel.Parent = tool
-	local weld = Instance.new("WeldConstraint")
-	weld.Part0 = handle
-	weld.Part1 = reel
-	weld.Parent = reel
-
-	local tip = Instance.new("Attachment")
-	tip.Name = "Tip"
-	tip.Position = Vector3.new(0, 3, 0)
-	tip.Parent = handle
+	TackleArt.rod(tool)
 
 	tool.Parent = backpack
 

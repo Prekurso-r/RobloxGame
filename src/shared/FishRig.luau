@@ -3,6 +3,7 @@
 local CollectionService = game:GetService("CollectionService")
 local EncodingService = game:GetService("EncodingService")
 local RunService = game:GetService("RunService")
+local BrickCritters = require(script.Parent.BrickCritters)
 
 local FishRig = { TAG = "FishIdleRig" }
 local library = script.Parent:WaitForChild("FishData")
@@ -42,7 +43,11 @@ local function definition(biome: string, id: string)
 	local cached = definitions[id]
 	if cached then return cached end
 	local record = findRaw(biome, id)
-	if not record then return nil end
+	if not record then
+		local generated = BrickCritters.get(id)
+		if generated then definitions[id] = generated end
+		return generated
+	end
 
 	local name, length, _, geometry, motion, joints = table.unpack(record)
 	local vertices = decode64(geometry)
@@ -121,7 +126,7 @@ local function pivot(name: string, position: Vector3, parent: Instance): Part
 	return part
 end
 
-function FishRig.build(model: Model, critter, scale: number, primary: Color3, secondary: Color3, material: Enum.Material?): BasePart?
+function FishRig.build(model: Model, critter, scale: number, primary: Color3, secondary: Color3, material: Enum.Material?, silhouette: boolean?): BasePart?
 	local art = definition(critter.biome, critter.id)
 	if not art then return nil end
 	local colors = palette(primary, secondary)
@@ -146,6 +151,7 @@ function FishRig.build(model: Model, critter, scale: number, primary: Color3, se
 	end
 
 	for _, piece in art.parts do
+		if silhouette and piece.relief then continue end
 		local part: BasePart = if piece.wedge then Instance.new("WedgePart") else Instance.new("Part")
 		part.Name = piece.name
 		part.Size = piece.size * scale
@@ -177,11 +183,16 @@ end
 
 function FishRig.measure(critter): Vector3?
 	local art = findRaw(critter.biome, critter.id)
-	return if art then Vector3.new(table.unpack(art[3])) * critter.scale else nil
+	if art then return Vector3.new(table.unpack(art[3])) * critter.scale end
+	local generated = BrickCritters.get(critter.id)
+	return if generated then generated.extent * critter.scale else nil
 end
 
 -- The index uses a small set of pieces from the actual model as its inexpensive 2D sprite.
 local outlinePieces = {
+	["Armoured Carapace"] = true, ["Bell"] = true, ["Shell"] = true, ["Shell Deck"] = true,
+	["Claw Palm"] = true, ["Claw Pincer"] = true, ["Walking Leg"] = true, ["Tentacle"] = true,
+	["Face Plate"] = true, ["Muzzle Plate"] = true, ["Paddle"] = true, ["Antenna"] = true,
 	["Thorax"] = true, ["Rear Hull"] = true, ["Head Block"] = true, ["Muzzle"] = true, ["Peduncle"] = true,
 	["Caudal Keel"] = true, ["Caudal Main Ray"] = true, ["Caudal Outer Ray"] = true, ["Caudal Fan"] = true,
 	["Dorsal Sail"] = true, ["Anal Veil"] = true, ["Fluke Paddle"] = true, ["Pectoral Tip"] = true,
@@ -296,7 +307,7 @@ function FishRig.start()
 			if not model:IsA("Model") or not model.PrimaryPart then continue end
 			if model:IsDescendantOf(workspace) then
 				local position = model.PrimaryPart.Position
-				if (position - cameraPosition).Magnitude <= MAX_DISTANCE then
+				if model:GetAttribute("CinematicFish") == true or (position - cameraPosition).Magnitude <= MAX_DISTANCE then
 					FishRig.poseAt(model, time + position.X * 0.065 + position.Z * 0.031)
 				end
 			elseif visibleViewport(model) then

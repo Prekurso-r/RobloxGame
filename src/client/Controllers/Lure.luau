@@ -13,14 +13,14 @@ local RunService = game:GetService("RunService")
 
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local CritterModel = require(Shared.CritterModel)
+local Critters = require(Shared.Config.Critters)
+local Presentation = require(Shared.CritterPresentation)
 
 local Lure = {}
 
 local BLACK = Color3.new(0, 0, 0)
-local FISH = { id = "Lure", name = "Lure", biome = "", rarity = "Common", shape = "fish", scale = 1, primary = BLACK, secondary = BLACK, income = 0 }
-local SIZE = 1.05
-local DEPTH = 6.5 -- studs under its final spot the fish starts
-local MOUTH = Vector3.new(1.65 * SIZE, 0.1, 0) -- in the fish's own space (it faces +X)
+local DEPTH = 6.5
+local rng = Random.new()
 
 local folder: Folder? = nil
 local connection: RBXScriptConnection? = nil
@@ -36,14 +36,20 @@ function Lure.cancel()
 	end
 end
 
-function Lure.play(center: Vector3, hook: Model?, seconds: number, done: () -> ())
+function Lure.play(center: Vector3, hook: Model?, seconds: number, biome: string, done: () -> ())
 	Lure.cancel()
 	local holder = Instance.new("Folder")
 	holder.Name = "Lure"
 	holder.Parent = workspace
 	folder = holder
 
-	local model = CritterModel.build(FISH :: any, "Normal", SIZE)
+	local roster = Critters.listByBiome[biome] or Critters.list
+	local swimmer = roster[rng:NextInteger(1,#roster)]
+	local native = CritterModel.measure(swimmer, "Normal")
+	local scale = 4.1 / math.max(native.X,native.Y,native.Z)
+	local model = CritterModel.build(swimmer, "Normal", scale, true)
+	local mouth = Vector3.new(native.X * scale * 0.43, 0.05, 0)
+	model:SetAttribute("CinematicFish",true)
 	model:RemoveTag("SwimCritter")
 	local highlight = Instance.new("Highlight")
 	highlight.FillColor = BLACK
@@ -58,11 +64,11 @@ function Lure.play(center: Vector3, hook: Model?, seconds: number, done: () -> (
 	local function place(t: number)
 		local e = 1 - (1 - t) ^ 2 -- fast out of the water, easing as it levels
 		local position = center - Vector3.new(0, DEPTH * (1 - e), 0) + Vector3.new(math.sin(t * math.pi * 3) * 0.5 * (1 - e), 0, 0)
-		-- Faces screen-right (the camera looks down +Z), nose up while it climbs.
-		local pivot = CFrame.new(position) * CFrame.Angles(0, math.pi, 0) * CFrame.Angles(0, 0, math.rad(62) * (1 - e))
+		local pivot = Presentation.facing(position, position + Presentation.revealDirection)
+			* CFrame.Angles(0, 0, math.rad(45) * (1 - e))
 		model:PivotTo(pivot)
 		if hook and hook.Parent then
-			hook:PivotTo(CFrame.new((pivot * CFrame.new(MOUTH)).Position))
+			hook:PivotTo(CFrame.new((pivot * CFrame.new(mouth)).Position))
 		end
 	end
 	place(0)

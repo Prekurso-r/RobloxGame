@@ -13,6 +13,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Critters = require(Shared.Config.Critters)
 local CritterModel = require(Shared.CritterModel)
 local FishRig = require(Shared.FishRig)
+local Presentation = require(Shared.CritterPresentation)
 
 local CritterView = {}
 
@@ -43,11 +44,18 @@ function CritterView.model(parent: Instance, model: Model): ViewportFrame
 		model.Parent = view
 	end
 	local box, size = model:GetBoundingBox()
-	local radius = size.Magnitude / 2
-	local distance = radius / math.tan(math.rad(FOV / 2)) * 1.02
-	local pitch = if animatedFish and size.Z > size.Y * 1.55 then 0.87 else 0.42
-	local direction = Vector3.new(0.55, pitch, 1).Unit
-	camera.CFrame = CFrame.lookAt(box.Position + direction * distance, box.Position)
+	local pitch = if animatedFish and size.Z > size.Y * 1.55 then 0.80 else 0.42
+	local direction = Vector3.new(0, pitch, 1).Unit
+	if animatedFish then
+		box,size=Presentation.centerModel(model,Vector3.zero,direction,if pitch>0.6 then -0.21 else 0)
+	end
+	local function fit()
+		local viewport=view.AbsoluteSize
+		if viewport.X<1 or viewport.Y<1 then viewport=Vector2.new(150,150) end
+		camera.CFrame=Presentation.frameCamera(box,size,direction,viewport,FOV,0.84,0.86)
+	end
+	fit()
+	view:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 	return view
 end
 

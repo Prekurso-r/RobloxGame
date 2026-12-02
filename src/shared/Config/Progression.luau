@@ -42,7 +42,7 @@ return {
 	},
 
 	Plot = {
-		plotCount = 8, -- one per player; keep >= server max players
+		plotCount = 4, -- one aquarium per player at the intended four-player place cap
 		startSlots = 6,
 		maxSlots = 30,
 		columns = 6,

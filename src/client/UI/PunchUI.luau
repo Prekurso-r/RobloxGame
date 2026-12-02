@@ -1,8 +1,6 @@
 --[[
 	Everything on screen for punching (2026-12-02), in its own ScreenGui:
 
-	  Punch button   a big square key at the bottom right while you stand at your bag (the way to punch on
-	                 a phone; a mouse can just click). Hold it to keep punching.
 	  Pop-ups        "+N" in white outlined text rising off the bag on every punch; gold and bigger while
 	                 the 2x buff is on. No plates (the user's pop-up rule).
 	  QTE            a ring closes in on a fixed target ring; press (E, A, click or tap the ring) while it
@@ -10,8 +8,6 @@
 	  Buff           "2X STRENGTH" with a bar that drains over the buff's seconds.
 
 		PunchUI.build(gui)
-		PunchUI.setActive(on)                      show or hide the punch key
-		PunchUI.onButton(down: () -> (), up: () -> ())
 		PunchUI.popup(worldPosition, text, doubled)
 		PunchUI.qteStart(id, approach, press: (id) -> ())
 		PunchUI.qtePress()                         the keyboard or pad press
@@ -32,7 +28,6 @@ local GREEN = Color3.fromRGB(110, 255, 70)
 local RED = Color3.fromRGB(255, 90, 80)
 
 local popRoot: Frame
-local punchKey: Chunk.Button
 local ringRoot: Frame
 local movingRing: Frame
 local targetRing: Frame
@@ -65,18 +60,6 @@ function PunchUI.build(gui: ScreenGui)
 	popRoot.BackgroundTransparency = 1
 	popRoot.Size = UDim2.fromScale(1, 1)
 	popRoot.Parent = gui
-
-	local keyCluster = Layer.cluster(gui, "PunchKey", UDim2.fromOffset(190, 190), UDim2.new(1, -24, 1, -130), Vector2.new(1, 1))
-	punchKey = Chunk.button(keyCluster, {
-		name = "Key",
-		size = UDim2.fromOffset(170, 170),
-		position = UDim2.fromScale(0.5, 0.5),
-		anchor = Vector2.new(0.5, 0.5),
-		theme = "red",
-		silent = true,
-	})
-	punchKey.root.Visible = false
-	Chunk.label(punchKey.plate, "PUNCH", { name = "Text", size = 40, stroke = 5 })
 
 	local stage = Layer.stage(gui, "Stage")
 	ringRoot = Chunk.frame(stage, "Qte", UDim2.fromOffset(RING_START + 20, RING_START + 20), UDim2.fromOffset(960, 420), Vector2.new(0.5, 0.5))
@@ -112,19 +95,6 @@ function PunchUI.build(gui: ScreenGui)
 	Chunk.studs(buffBar, 0.75, 40)
 end
 
-function PunchUI.setActive(on: boolean)
-	if punchKey then
-		punchKey.root.Visible = on
-	end
-end
-
-function PunchUI.onButton(down: () -> (), up: () -> ())
-	punchKey.root.MouseButton1Down:Connect(down)
-	punchKey.root.MouseButton1Up:Connect(up)
-	punchKey.root.MouseLeave:Connect(up)
-end
-
--- "+N" rising off a point in the world.
 function PunchUI.popup(worldPosition: Vector3, text: string, doubled: boolean)
 	local camera = workspace.CurrentCamera
 	local point, onScreen = camera:WorldToViewportPoint(worldPosition)

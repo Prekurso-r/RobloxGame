@@ -1,6 +1,6 @@
 --[[
 	Cash purchases: upgrades (the punching bag included, which is what earns the Strength that reaches new
-	biomes) and tank slots.
+	biomes) and aquarium capacity.
 	All prices are validated here.
 ]]
 
@@ -56,7 +56,7 @@ function ShopService.buySlot(player: Player)
 	data.slots += 1
 	services.PlotService.renderSlot(player, data.slots)
 	services.PlotService.renderSlot(player, data.slots + 1)
-	services.NotifyService.send(player, "New tank unlocked!", Color3.fromRGB(120, 255, 160))
+	services.NotifyService.send(player, "Aquarium capacity increased!", Color3.fromRGB(120, 255, 160))
 	services.DataService.markChanged(player)
 end
 

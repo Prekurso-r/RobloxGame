@@ -34,8 +34,8 @@ local CritterView = require(script.Parent.CritterView)
 
 local Hotbar = {}
 
-local SLOT = 96
-local GAP = 8
+local SLOT = 124
+local GAP = 10
 local CRITTER_SLOTS = 8
 local YELLOW = Color3.fromRGB(255, 220, 40)
 local KEYS = {

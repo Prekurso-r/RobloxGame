@@ -26,6 +26,7 @@ local Layout = require(Shared.Config.Layout)
 local Progression = require(Shared.Config.Progression)
 local Economy = require(Shared.Economy)
 local Remotes = require(Shared.Remotes)
+local TackleArt = require(Shared.TackleArt)
 
 local State = require(script.Parent.State)
 local Anim = require(script.Parent.Anim)
@@ -266,7 +267,9 @@ local function buildHook(): (Model, Attachment)
 		part.Parent = model
 		return part
 	end
-	local eye = piece("Eye", Vector3.new(0.5, 0.5, 0.2), Vector3.new(0, 0, 0))
+	local eye = piece("Line Tether", Vector3.new(0.17, 0.17, 0.17), Vector3.new(0, 0, 0))
+	eye.Transparency = 1
+	TackleArt.float(eye, Color3.fromRGB(251, 114, 58))
 	piece("Shank", Vector3.new(0.2, 1.8, 0.2), Vector3.new(0, -1.1, 0))
 	piece("Bend", Vector3.new(0.9, 0.2, 0.2), Vector3.new(0.35, -2, 0))
 	piece("Point", Vector3.new(0.2, 0.8, 0.2), Vector3.new(0.7, -1.7, 0))
@@ -406,7 +409,7 @@ function FishingController.start()
 			if not busy then
 				return
 			end
-			Lure.play(center, hook, Progression.Fishing.lureTime, function()
+			Lure.play(center, hook, Progression.Fishing.lureTime, result.biome, function()
 				clearHook()
 				local seconds = UI.playRoulette(result, spot, function()
 					UI.showResult(result, function(action: string)

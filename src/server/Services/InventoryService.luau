@@ -55,7 +55,7 @@ end
 local function makeTool(entry): Tool
 	local tool = Instance.new("Tool")
 	tool.Name = title(entry)
-	tool.ToolTip = "Place it in an empty tank"
+	tool.ToolTip = "Place it in your aquarium"
 	tool.CanBeDropped = false
 	tool:SetAttribute("CritterUid", entry.uid)
 	-- What the bag UI draws (the critter's model and its name in its rarity colour, Hotbar).
@@ -75,7 +75,7 @@ local function makeTool(entry): Tool
 	local critter = Critters.byId[entry.id]
 	local model = CritterModel.build(critter, entry.mutation, 0.7 / critter.scale)
 	CollectionService:RemoveTag(model, "SwimCritter") -- held, not swimming in a tank
-	model:PivotTo(handle.CFrame * CFrame.Angles(0, math.pi / 2, 0))
+	model:PivotTo(handle.CFrame * CFrame.Angles(0, math.pi / 4, 0))
 	if model:HasTag(FishRig.TAG) then
 		local root = assert(model.PrimaryPart, "Fish rig has no root")
 		attachToHandle(handle, root)

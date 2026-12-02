@@ -27,7 +27,10 @@ local Critters = require(Shared.Config.Critters)
 local Rarities = require(Shared.Config.Rarities)
 local Progression = require(Shared.Config.Progression)
 local BigNum = require(Shared.BigNum)
-local Roller = require(Shared.Roller)
+local Presentation = require(Shared.CritterPresentation)
+local Layout = require(Shared.Config.Layout)
+local CastCamera = require(script.Parent.Parent.Controllers.CastCamera)
+local RevealEffects = require(script.Parent.RevealEffects)
 local CritterModel = require(Shared.CritterModel)
 
 local Chunk = require(script.Parent.Chunk)
@@ -38,8 +41,6 @@ local Roulette = {}
 local FIRST_GAP, LAST_GAP = 0.06, 0.42 -- seconds between swaps, at the start and at the end
 -- Every critter is shown at about the same size, whatever its own scale: as long as MAX_LENGTH or as
 -- tall as MAX_HEIGHT (studs), whichever comes first. The camera (CastCamera.show) is set for this.
-local MAX_LENGTH = 5.6
-local MAX_HEIGHT = 2.6
 -- The fish hangs this many studs above the water, its middle dead centre on the camera's aim.
 local LIFT = 4.5
 local BLACK = Color3.new(0, 0, 0)
@@ -155,55 +156,52 @@ function Roulette.hideLuck()
 	end
 end
 
--- Puts one critter over the water with a little pop, as a silhouette, with its odds on its middle.
-local function show(critterId: string, mutationId: string, at: Vector3): Model
+-- Each biome's whole catalogue is shown before the reel repeats a critter. The server still picks the catch.
+local function newLineup(biome: string, previous: string?)
+	local lineup = table.clone(Critters.listByBiome[biome] or Critters.list)
+	for i=#lineup,2,-1 do
+		local j=rng:NextInteger(1,i)
+		lineup[i],lineup[j]=lineup[j],lineup[i]
+	end
+	if #lineup>1 and lineup[1].id==previous then lineup[1],lineup[2]=lineup[2],lineup[1] end
+	return lineup
+end
+
+local function show(critterId: string, mutationId: string, at: Vector3, reveal: boolean?, catchSize: number?): (Model, CFrame, Vector3)
 	clearCritter()
-	local critter = Critters.byId[critterId]
-	local probeSize = CritterModel.measure(critter, mutationId)
-	local tall = if critter.shape == "ray" then probeSize.Z else probeSize.Y
-	local long = probeSize.X -- across the screen (the camera looks along Z)
-	local fit = math.min(MAX_LENGTH / long, MAX_HEIGHT / tall)
-	local model = CritterModel.build(critter, mutationId, fit)
-	CollectionService:RemoveTag(model, "SwimCritter")
-	CollectionService:RemoveTag(model, "RainbowCritter")
-	-- Every critter stands the same way: side on to the camera (it looks down +Z), head to the right of
-	-- the screen, and the ray (drawn from above, like the 2D sprites) stood up on its edge. Then its
-	-- bounding box is centred exactly on `at` (the camera aims there), so the shapes line up whatever
-	-- their blocks look like.
-	local turn = if critter.shape == "ray" then CFrame.Angles(math.pi / 2, 0, 0) else CFrame.new()
-	model:PivotTo(CFrame.new(at) * CFrame.Angles(0, math.pi, 0) * turn)
-	model.WorldPivot = CFrame.new(model.WorldPivot.Position) -- measure in world axes
-	local boxCFrame = model:GetBoundingBox()
-	local centre = boxCFrame.Position
-	local delta = at - centre
-	model:PivotTo(model:GetPivot() + delta)
-	model.WorldPivot = CFrame.new(centre + delta) -- so the pop below scales about its middle
-	local holder = Instance.new("Folder")
-	holder.Name = "Critter"
-	holder.Parent = stage3d
-	model.Parent = holder
-
-	local highlight = Instance.new("Highlight")
-	highlight.FillColor = BLACK
-	highlight.FillTransparency = 0
-	highlight.OutlineColor = WHITE
-	highlight.OutlineTransparency = 0
-	highlight.DepthMode = Enum.HighlightDepthMode.Occluded
-	highlight.Parent = model
-
-	-- A small pop each time a new silhouette appears, and its odds under the luck line.
-	oddsLabel.Text = Roulette.oddsText(critter.rarity)
-	model:ScaleTo(1.12)
-	task.delay(0.05, function()
-		if model.Parent then
-			model:ScaleTo(1)
-		end
-	end)
-
-	current = holder
-	outline = highlight
-	Sfx.play("tick")
-	return model
+	local critter=Critters.byId[critterId]
+	local natural=CritterModel.measure(critter,mutationId)
+	local mode=if reveal then "Reveal" else "Silhouette"
+	local scale=Presentation.scale(critter,natural,mode,catchSize)
+	local model=CritterModel.build(critter,mutationId,scale,not reveal)
+	CollectionService:RemoveTag(model,"SwimCritter")
+	model:SetAttribute("CinematicFish",true)
+	model:SetAttribute("RarityPresentation",mode)
+	local size=natural*scale
+	local huge=reveal and math.max(size.X,size.Y,size.Z)>=24
+	local lift=if huge then Layout.wallHeight+size.Y*0.61+0.08*size.Magnitude else math.max(0,size.Y*0.48-1.8)
+	local center=at+Vector3.new(0,lift,0)
+	local bank=if critter.shape=="ray" then math.rad(36) else 0
+	local box,extents=Presentation.centerModel(model,center,center+Presentation.revealDirection,bank)
+	local holder=Instance.new("Folder")
+	holder.Name="Critter"
+	model.Parent=holder
+	local highlight=Instance.new("Highlight")
+	highlight.FillColor=BLACK
+	highlight.FillTransparency=0
+	highlight.OutlineColor=WHITE
+	highlight.OutlineTransparency=0
+	highlight.DepthMode=Enum.HighlightDepthMode.Occluded
+	highlight.Parent=model
+	current,outline,focusPoint=holder,highlight,center
+	local distance=CastCamera.frame(box,extents,reveal)
+	local focus=depthOfField()
+	focus.FocusDistance=distance
+	focus.InFocusRadius=math.max(7,extents.Magnitude*0.52)
+	holder.Parent=stage3d
+	oddsLabel.Text=Roulette.oddsText(critter.rarity)
+	if not reveal then Sfx.play("tick") end
+	return model,box,extents
 end
 
 function Roulette.play(result, at: Vector3, onFinished: () -> ()): number
@@ -233,16 +231,15 @@ function Roulette.play(result, at: Vector3, onFinished: () -> ()): number
 
 	task.spawn(function()
 		local elapsed = 0
-		local previous = ""
+		local previous: string? = nil
+		local lineup=newLineup(result.biome,previous)
+		local index=1
 		while elapsed < duration do
-			-- A filler rolled with the player's luck (never the same twice in a row).
-			local rarity = Roller.pick(Rarities.rarestFirst :: any, result.luck, rng)
-			local critter = Critters.pick(result.biome, rarity.id, rng)
-			if critter.id == previous then
-				critter = Critters.pick(result.biome, Rarities.list[1].id, rng)
-			end
-			previous = critter.id
-			show(critter.id, "Normal", spot)
+			if index>#lineup then lineup=newLineup(result.biome,previous); index=1 end
+			local critter=lineup[index]
+			previous=critter.id
+			index+=1
+			show(critter.id,"Normal",spot,false)
 			local gap = FIRST_GAP + (LAST_GAP - FIRST_GAP) * (elapsed / duration) ^ 2
 			task.wait(gap)
 			if token ~= mine then
@@ -252,16 +249,9 @@ function Roulette.play(result, at: Vector3, onFinished: () -> ()): number
 		end
 
 		-- The catch: its colours fade in and the outline takes its rarity colour.
-		local model = show(result.critterId, result.mutation, spot)
-		if result.mutation ~= "Normal" then
-			-- Mutation effects (Rainbow) run on the real critter again.
-			local critter = Critters.byId[result.critterId]
-			local tagged = CritterModel.build(critter, result.mutation, 1)
-			if tagged:HasTag("RainbowCritter") then
-				model:AddTag("RainbowCritter")
-			end
-			tagged:Destroy()
-		end
+		local model,box,extents=show(result.critterId,result.mutation,spot,true,result.size)
+		local viewer=workspace.CurrentCamera and workspace.CurrentCamera.CFrame.Position or box.Position+Presentation.revealDirection
+		RevealEffects.play(model.Parent,result.rarity,box.Position,extents,viewer)
 		local color = rarityColor(result.rarity)
 		if outline then
 			local info = TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
